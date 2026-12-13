@@ -145,9 +145,10 @@ export default function LoginPage() {
           </div>
         )}
         <p className="small muted" style={{ textAlign: 'center' }}>{t('auth.lockHint')}</p>
-        <Link to="/guide" className="small" style={{ textAlign: 'center' }}>
-          {t('landing.navFlow')}
-        </Link>
+        <div className="row small" style={{ justifyContent: 'center', gap: 16 }}>
+          <Link to="/guide">{t('landing.navFlow')}</Link>
+          <Link to="/privacy">{t('privacy.title')}</Link>
+        </div>
       </form>
     </div>
   );

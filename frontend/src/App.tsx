@@ -19,6 +19,7 @@ const ReportsPage = lazy(() => import('./pages/Reports/ReportsPage'));
 const SettingsPage = lazy(() => import('./pages/Settings/SettingsPage'));
 const UsersPage = lazy(() => import('./pages/Users/UsersPage'));
 const LandingPage = lazy(() => import('./pages/Landing/LandingPage'));
+const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const ReportPageView = lazy(() => import('./pages/ReportPage/ReportPageView'));
 
 function FullPageLoader() {
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<Suspense fallback={<FullPageLoader />}><LandingPage /></Suspense>} />
         <Route path="/guide" element={<Suspense fallback={<FullPageLoader />}><LandingPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<FullPageLoader />}><PrivacyPage /></Suspense>} />
         <Route path="*" element={<Navigate to="/login" replace state={{ from: location.pathname }} />} />
       </Routes>
     );
@@ -90,6 +92,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/guide" element={<LandingPage />} />
+        <Route path="/privacy" element={<Suspense fallback={<FullPageLoader />}><PrivacyPage /></Suspense>} />
         <Route element={<AppLayout />}>
           <Route index element={<HomeRedirect />} />
           <Route path="pipeline" element={<PipelineRedirect />} />
