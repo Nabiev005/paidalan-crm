@@ -51,6 +51,7 @@ enum ActivityType {
 model User {
   id               String    @id @default(cuid())
   username         String    @unique
+  email            String?   @unique
   name             String
   phone            String?
   role             Role

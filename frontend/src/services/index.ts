@@ -47,6 +47,8 @@ const del = async (url: string) => {
 
 export const authApi = {
   login: (username: string, password: string, remember: boolean) => post<LoginResult>('/auth/login', { username, password, remember }),
+  google: (credential: string, remember: boolean) => post<LoginResult>('/auth/google', { credential, remember }),
+  config: () => get<{ googleClientId: string | null }>('/auth/config'),
   me: () => get<User>('/auth/me'),
   demoAccounts: () => get<{ username: string; name: string; role: Role }[]>('/auth/demo-accounts'),
   logout: () => post('/auth/logout'),

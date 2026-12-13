@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Prisma, type StageKind } from '@prisma/client';
 import type { z } from 'zod';
 import { prisma } from '../utils/prisma';
@@ -328,6 +329,7 @@ const userSelect = {
   id: true,
   name: true,
   username: true,
+  email: true,
   role: true,
   phone: true,
   isActive: true,
@@ -413,8 +415,10 @@ export async function transferClients(fromId: string, toUserId: string, actor: A
 export async function createUser(data: z.infer<typeof userCreateSchema>, actor: Actor) {
   const { password, ...rest } = data;
   return prisma.$transaction(async (tx) => {
-    const u = await tx.user.create({ data: { ...rest, passwordHash: await hashPassword(password) }, select: userSelect });
-    await audit(tx, { userId: actor.id, action: 'user.create', entity: 'User', entityId: u.id, data: { username: u.username, role: u.role }, ip: actor.ip });
+    // Google менен гана кире турган колдонуучуга эч ким билбеген кокус сырсөз коюлат
+    const passwordHash = await hashPassword(password ?? randomBytes(32).toString('hex'));
+    const u = await tx.user.create({ data: { ...rest, passwordHash }, select: userSelect });
+    await audit(tx, { userId: actor.id, action: 'user.create', entity: 'User', entityId: u.id, data: { username: u.username, role: u.role, email: u.email }, ip: actor.ip });
     return u;
   });
 }

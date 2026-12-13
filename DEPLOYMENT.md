@@ -54,6 +54,8 @@ Vercel → Project → Settings → **Environment Variables** бөлүмүнө (
 | `JWT_REFRESH_TTL_REMEMBER` | `30d` |
 | `CORS_ORIGIN` | `https://paidalan-crm.vercel.app` (өз доменди(лерди) үтүр менен) |
 | `NODE_ENV` | `production` |
+| `GOOGLE_CLIENT_ID` | Google менен кирүү үчүн (милдеттүү эмес, 5а-кадамды караңыз) |
+| `ADMIN_EMAILS` | Google менен биринчи киргенде админ боло турган Gmail'дер, үтүр менен |
 
 Андан кийин **Deploy** баскычын басыңыз. Өзгөрмө туура эмес болсо, `env.ts` катаны функциянын логуна жазат жана сервер башталбайт. Логду Vercel → Deployments → Functions бөлүмүнөн караңыз.
 
@@ -78,6 +80,23 @@ npm run create-admin
 2. **Кадамдар**, **Булактар**, **Тапшырма түрлөрү**: база бош болсо, `create-admin` баштапкы маанилерди өзү кошот (Жаңы кардар → … → Сатылды / Баш тартты; Instagram, WhatsApp, TikTok…). Аларды өз иш тартибиңизге ылайыктаңыз.
 3. **Кошумча талаалар** (керек болсо): «Каражаты», «Кызыккан ноутбук» ж.б.
 4. Менюдагы **Колдонуучулар** бетинен сатуучуларды жана каттоочуларды кошуңуз.
+
+## 5а. Google менен кирүү (милдеттүү эмес)
+
+Кызматкерлер сырсөзсүз эле Gmail аккаунту менен кире алышат. Админ колдонуучуну кошкондо анын Gmail дарегин жазат. Тизмеде жок email менен эч ким кире албайт.
+
+1. https://console.cloud.google.com → жаңы долбоор түзүңүз (мисалы, `paidalan-crm`).
+2. **APIs & Services → OAuth consent screen** (же **Google Auth Platform → Branding**):
+   - User type: **External**;
+   - App name: `Paidalan Techno CRM`, support email жана developer email: өз Gmail'иңиз;
+   - **Audience** бөлүмүндө **Publish app** басыңыз (In production). Болбосо Test users тизмесиндегилер гана кире алат.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**;
+   - **Authorized JavaScript origins**: `https://paidalan-crm.vercel.app` жана `http://localhost:5173` (өз домен болсо, аны да);
+   - Redirect URI'лер керек эмес.
+4. Чыккан **Client ID**'ни (`...apps.googleusercontent.com`) Vercel'ге `GOOGLE_CLIENT_ID` катары коюңуз. Client secret керек эмес.
+5. `ADMIN_EMAILS` өзгөрмөсүнө админ боло турган Gmail'ди жазыңыз. Ал адам биринчи жолу Google менен киргенде ADMIN болуп түзүлөт (AuditLog'ко жазылат). Мындан ары колдонуучуларды ал **Колдонуучулар** бетинен кошот.
+6. Redeploy кылыңыз. Login барагында «Google менен кирүү» баскычы чыгат.
 
 ## 6. Демо аккаунттарды өчүрүү
 
@@ -110,7 +129,7 @@ gpg --decrypt paidalan-YYYYMMDD-HHMMSS.sql.gz.gpg | gunzip | psql "<DIRECT_URL>"
 
 ## 8. Өз домен
 
-Vercel → Project → Settings → **Domains** → доменди кошуп, DNS жазууларын (A же CNAME) коюңуз. Андан кийин `CORS_ORIGIN` өзгөрмөсүнө жаңы доменди кошуп, долбоорду кайра деплой кылыңыз.
+Vercel → Project → Settings → **Domains** → доменди кошуп, DNS жазууларын (A же CNAME) коюңуз. Андан кийин `CORS_ORIGIN` өзгөрмөсүнө жана Google Cloud'догу **Authorized JavaScript origins** тизмесине жаңы доменди кошуп, долбоорду кайра деплой кылыңыз.
 
 ## 9. Жаңыртуу
 

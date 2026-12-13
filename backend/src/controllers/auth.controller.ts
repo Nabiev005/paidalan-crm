@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 import * as service from '../services/auth.service';
-import { changePasswordSchema, loginSchema, refreshSchema } from '../validators/auth.validator';
+import { changePasswordSchema, googleLoginSchema, loginSchema, refreshSchema } from '../validators/auth.validator';
 import { audit } from '../utils/audit';
 import { prisma } from '../utils/prisma';
+import { env } from '../config/env';
 
 export async function login(req: Request, res: Response) {
   const { username, password, remember } = loginSchema.parse(req.body);
@@ -30,4 +31,14 @@ export async function changePassword(req: Request, res: Response) {
 
 export async function demoAccounts(_req: Request, res: Response) {
   res.json(await service.demoAccounts());
+}
+
+/** Login барагы үчүн ачык жөндөөлөр (Google Client ID жашыруун эмес) */
+export async function config(_req: Request, res: Response) {
+  res.json({ googleClientId: env.GOOGLE_CLIENT_ID || null });
+}
+
+export async function google(req: Request, res: Response) {
+  const { credential, remember } = googleLoginSchema.parse(req.body);
+  res.json(await service.googleLogin(credential, remember, req.ip));
 }

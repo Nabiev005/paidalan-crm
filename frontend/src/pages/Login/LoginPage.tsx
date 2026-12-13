@@ -8,6 +8,7 @@ import { authApi } from '../../services';
 import type { Role } from '../../utils/types';
 import { setLanguage } from '../../i18n';
 import { Logo } from '../../components/ui/Sidebar';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import './LoginPage.css';
 
 /** Seed'деги демо аккаунттардын жалпы сырсөзү. `disable-demo` иштетилгенде, сервер бош тизме кайтарат жана баскычтар жашырылат. */
@@ -17,7 +18,7 @@ type DemoAccount = { username: string; name: string; role: Role };
 
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [username, setUsername] = useState('');
@@ -27,16 +28,19 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [demo, setDemo] = useState<DemoAccount[]>([]);
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
 
   useEffect(() => {
     authApi.demoAccounts().then(setDemo).catch(() => setDemo([]));
+    authApi.config().then((c) => setGoogleClientId(c.googleClientId)).catch(() => setGoogleClientId(null));
   }, []);
 
-  const doLogin = async (u: string, p: string) => {
+  /** Сырсөз же Google менен кирүү — экөө тең бир жерде бүтөт */
+  const enter = async (fn: () => Promise<unknown>) => {
     setError('');
     setLoading(true);
     try {
-      await login(u, p, remember);
+      await fn();
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from && from !== '/login' ? from : '/', { replace: true });
     } catch (err) {
@@ -45,6 +49,8 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  const doLogin = (u: string, p: string) => enter(() => login(u, p, remember));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -76,11 +82,25 @@ export default function LoginPage() {
           </div>
         )}
 
+        {googleClientId && (
+          <>
+            <GoogleSignInButton
+              clientId={googleClientId}
+              locale={i18n.language === 'ru' ? 'ru' : 'ky'}
+              onCredential={(credential) => enter(() => loginWithGoogle(credential, remember))}
+              onError={() => setError(t('auth.googleUnavailable'))}
+            />
+            <div className="login-divider">
+              <span>{t('auth.orPassword')}</span>
+            </div>
+          </>
+        )}
+
         <label className="field">
           <span className="field-label">{t('auth.username')}</span>
           <div className="input-icon">
             <UserIcon size={18} />
-            <input className="input" autoComplete="username" autoFocus required value={username} onChange={(e) => setUsername(e.target.value)} />
+            <input className="input" autoComplete="username" autoFocus={!googleClientId} required value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
         </label>
 

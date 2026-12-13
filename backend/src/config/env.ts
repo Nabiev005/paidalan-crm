@@ -11,6 +11,10 @@ const schema = z.object({
   JWT_REFRESH_TTL: z.string().default('1d'),
   JWT_REFRESH_TTL_REMEMBER: z.string().default('30d'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  // Google менен кирүү (Google Cloud → OAuth Client ID). Бош болсо, Google баскычы чыкпайт
+  GOOGLE_CLIENT_ID: z.string().trim().default(''),
+  // Биринчи Google кирүүсүндө админ болуп түзүлө турган email'дер (үтүр менен)
+  ADMIN_EMAILS: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -24,5 +28,6 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   corsOrigins: parsed.data.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean),
+  adminEmails: parsed.data.ADMIN_EMAILS.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   isProd: parsed.data.NODE_ENV === 'production',
 };

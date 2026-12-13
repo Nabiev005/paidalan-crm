@@ -42,6 +42,11 @@ const ky = {
   'v.phone': 'Телефон номери туура эмес (мисалы +996700123456)',
   'v.date': 'Күнү туура эмес',
   'v.username': 'Логин латын тамгалары, цифралар, «.», «_» гана',
+  'auth.googleDisabled': 'Google менен кирүү жөндөлгөн эмес',
+  'auth.googleInvalid': 'Google аккаунтун текшерүү ишке ашкан жок. Кайра аракет кылыңыз',
+  'auth.googleNotInvited': '{email} дареги системада катталган эмес. Админден сизди кошуп коюуну сураныңыз',
+  'v.email': 'Email туура эмес',
+  'v.passwordOrEmail': "Сырсөз же Google email'ин жазыңыз",
 } as const;
 
 export type MessageKey = keyof typeof ky;
@@ -86,6 +91,11 @@ const ru: Record<MessageKey, string> = {
   'v.phone': 'Неверный номер телефона (например +996700123456)',
   'v.date': 'Неверная дата',
   'v.username': 'Логин: только латиница, цифры, «.», «_»',
+  'auth.googleDisabled': 'Вход через Google не настроен',
+  'auth.googleInvalid': 'Не удалось проверить аккаунт Google. Попробуйте ещё раз',
+  'auth.googleNotInvited': 'Адрес {email} не зарегистрирован в системе. Попросите администратора добавить вас',
+  'v.email': 'Неверный email',
+  'v.passwordOrEmail': 'Укажите пароль или email Google',
 };
 
 const messages: Record<Lang, Record<MessageKey, string>> = { ky, ru };

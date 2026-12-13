@@ -99,3 +99,24 @@
     padding: var(--space-6) var(--space-5);
   }
 }
+
+/* Google баскычы жана «же» бөлгүчү */
+.google-btn {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}

@@ -132,7 +132,7 @@ export default function UsersPage() {
                       <strong style={{ fontWeight: 500 }}>{u.name}</strong>
                       {u.id === me?.id && <Badge tone="neutral">{t('users.you')}</Badge>}
                     </div>
-                    <div className="small muted">@{u.username}</div>
+                    <div className="small muted">@{u.username}{u.email ? ` · ${u.email}` : ''}</div>
                   </div>
                 </div>
               ),
@@ -345,6 +345,8 @@ function UserDrawer({
           <dl className="dl" style={{ marginTop: 10 }}>
             <dt>{t('settings.username')}</dt>
             <dd>@{user.username}</dd>
+            <dt>{t('users.googleEmail')}</dt>
+            <dd>{user.email ?? '—'}</dd>
             <dt>{t('common.phone')}</dt>
             <dd>{user.phone ?? '—'}</dd>
             <dt>{t('users.createdAt')}</dt>
@@ -475,10 +477,13 @@ function TransferModal({
   );
 }
 
+/** kgtube004@gmail.com → kgtube004 (логинге уруксат берилген белгилер гана) */
+const usernameFrom = (email: string) => email.split('@')[0].toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 50);
+
 function UserFormModal({ editing, onClose, onSaved }: { editing: Partial<StaffUser> | null; onClose: () => void; onSaved: (u?: StaffUser) => void }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [form, setForm] = useState({ name: '', username: '', password: '', role: 'SELLER' as Role, phone: '' });
+  const [form, setForm] = useState({ name: '', username: '', email: '', password: '', role: 'SELLER' as Role, phone: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const isEdit = !!editing?.id;
@@ -486,7 +491,7 @@ function UserFormModal({ editing, onClose, onSaved }: { editing: Partial<StaffUs
   useEffect(() => {
     if (!editing) return;
     setErrors({});
-    setForm({ name: editing.name ?? '', username: editing.username ?? '', password: '', role: editing.role ?? 'SELLER', phone: editing.phone ?? '' });
+    setForm({ name: editing.name ?? '', username: editing.username ?? '', email: editing.email ?? '', password: '', role: editing.role ?? 'SELLER', phone: editing.phone ?? '' });
   }, [editing]);
 
   const save = async () => {
@@ -495,9 +500,16 @@ function UserFormModal({ editing, onClose, onSaved }: { editing: Partial<StaffUs
     try {
       let u: StaffUser;
       if (editing?.id) {
-        u = await settingsApi.updateUser(editing.id, { name: form.name, role: form.role, phone: form.phone || null, ...(form.password ? { password: form.password } : {}) });
+        u = await settingsApi.updateUser(editing.id, { name: form.name, role: form.role, phone: form.phone || null, email: form.email.trim() || null, ...(form.password ? { password: form.password } : {}) });
       } else {
-        u = await settingsApi.createUser({ name: form.name, username: form.username, password: form.password, role: form.role, phone: form.phone || null });
+        u = await settingsApi.createUser({
+          name: form.name,
+          username: form.username,
+          role: form.role,
+          phone: form.phone || null,
+          ...(form.email.trim() ? { email: form.email.trim() } : {}),
+          ...(form.password ? { password: form.password } : {}),
+        });
       }
       toast.success(t('common.saved'));
       onSaved(isEdit ? undefined : u);
@@ -529,13 +541,28 @@ function UserFormModal({ editing, onClose, onSaved }: { editing: Partial<StaffUs
         <Field label={t('common.name')} error={errors.name} className="span-2">
           <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
         </Field>
+        <Field label={t('users.googleEmail')} error={errors.email} className="span-2" hint={t('users.googleEmailHint')}>
+          <input
+            className="input"
+            type="email"
+            value={form.email}
+            autoComplete="off"
+            placeholder="name@gmail.com"
+            onChange={(e) => {
+              const email = e.target.value;
+              // Жаңы колдонуучуда логин бош болсо, email'ден толтурабыз
+              const auto = !isEdit && (!form.username || form.username === usernameFrom(form.email));
+              setForm({ ...form, email, ...(auto ? { username: usernameFrom(email) } : {}) });
+            }}
+          />
+        </Field>
         <Field label={t('settings.username')} error={errors.username}>
           <input className="input" value={form.username} disabled={isEdit} autoComplete="off" onChange={(e) => setForm({ ...form, username: e.target.value })} />
         </Field>
         <Field
           label={isEdit ? t('settings.newPassword') : t('settings.password')}
           error={errors.password}
-          hint={isEdit ? t('settings.resetPasswordHint') : t('settings.passwordHint')}
+          hint={isEdit ? t('settings.resetPasswordHint') : form.email.trim() ? t('users.passwordOptionalHint') : t('settings.passwordHint')}
         >
           <input className="input" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </Field>

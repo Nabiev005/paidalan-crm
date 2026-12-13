@@ -6,6 +6,11 @@ export const loginSchema = z.object({
   remember: z.boolean().optional().default(false),
 });
 
+export const googleLoginSchema = z.object({
+  credential: z.string().min(20).max(5000),
+  remember: z.boolean().optional().default(false),
+});
+
 export const refreshSchema = z.object({
   refreshToken: z.string().min(10),
 });

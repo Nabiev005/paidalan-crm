@@ -7,6 +7,7 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string, remember: boolean) => Promise<User>;
+  loginWithGoogle: (credential: string, remember: boolean) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -42,6 +43,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential: string, remember: boolean) => {
+    const res = await authApi.google(credential, remember);
+    tokenStore.set(res.accessToken, res.refreshToken, remember);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -52,7 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout, refreshUser }), [user, loading, login, logout, refreshUser]);
+  const value = useMemo(
+    () => ({ user, loading, login, loginWithGoogle, logout, refreshUser }),
+    [user, loading, login, loginWithGoogle, logout, refreshUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

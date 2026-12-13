@@ -1,10 +1,13 @@
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import type { User } from '@prisma/client';
 import { prisma } from '../utils/prisma';
 import { AppError } from '../utils/errors';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import { permissionsOf } from '../config/permissions';
 import { audit } from '../utils/audit';
+import { env } from '../config/env';
 
 export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCK_MINUTES = 15;
@@ -69,6 +72,64 @@ export async function login(username: string, password: string, remember: boolea
   });
   await audit(prisma, { userId: user.id, action: 'auth.login', entity: 'User', entityId: user.id, ip });
 
+  return { user: publicUser(updated), ...issueTokens(updated, remember) };
+}
+
+// ───────────── Google менен кирүү ─────────────
+
+let googleClient: OAuth2Client | null = null;
+const getGoogleClient = () => (googleClient ??= new OAuth2Client(env.GOOGLE_CLIENT_ID));
+
+/** Google ID-токенин текшерип, тастыкталган email'ди кайтарат. Тесттерде алмаштырса болот. */
+export let verifyGoogleCredential = async (credential: string): Promise<{ email: string; name: string }> => {
+  try {
+    const ticket = await getGoogleClient().verifyIdToken({ idToken: credential, audience: env.GOOGLE_CLIENT_ID });
+    const p = ticket.getPayload();
+    if (!p?.email || !p.email_verified) throw new Error('email not verified');
+    return { email: p.email.toLowerCase(), name: p.name?.trim() || p.email.split('@')[0] };
+  } catch {
+    throw new AppError(401, 'auth.googleInvalid');
+  }
+};
+export const setGoogleVerifier = (fn: typeof verifyGoogleCredential) => {
+  verifyGoogleCredential = fn;
+};
+
+/** Email'ден бош логин ойлоп табат: kgtube004@gmail.com → kgtube004 (бош эмес болсо kgtube004_2 …) */
+async function freeUsername(email: string) {
+  const base = (email.split('@')[0].toLowerCase().replace(/[^a-z0-9._]/g, '') || 'user').slice(0, 40).padEnd(3, '0');
+  for (let i = 1; ; i++) {
+    const candidate = i === 1 ? base : `${base}_${i}`;
+    if (!(await prisma.user.findUnique({ where: { username: candidate } }))) return candidate;
+  }
+}
+
+/**
+ * Google аккаунту менен кирүү. Админ кошкон (email'и жазылган) колдонуучулар гана кире алат.
+ * ADMIN_EMAILS тизмесиндеги email биринчи жолу киргенде ADMIN болуп түзүлөт.
+ */
+export async function googleLogin(credential: string, remember: boolean, ip?: string) {
+  if (!env.GOOGLE_CLIENT_ID) throw new AppError(400, 'auth.googleDisabled');
+  const { email, name } = await verifyGoogleCredential(credential);
+
+  let user = await prisma.user.findUnique({ where: { email } });
+  if (!user && env.adminEmails.includes(email)) {
+    const username = await freeUsername(email);
+    const passwordHash = await hashPassword(randomBytes(32).toString('hex'));
+    user = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({ data: { email, username, name, role: 'ADMIN', passwordHash } });
+      await audit(tx, { userId: created.id, action: 'user.create', entity: 'User', entityId: created.id, data: { username, role: 'ADMIN', via: 'google', email }, ip });
+      return created;
+    });
+  }
+  if (!user) throw new AppError(403, 'auth.googleNotInvited', { email });
+  if (!user.isActive) throw new AppError(403, 'auth.userInactive');
+
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
+  });
+  await audit(prisma, { userId: user.id, action: 'auth.login', entity: 'User', entityId: user.id, data: { method: 'google' }, ip });
   return { user: publicUser(updated), ...issueTokens(updated, remember) };
 }
 

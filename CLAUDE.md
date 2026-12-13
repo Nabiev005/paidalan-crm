@@ -23,6 +23,7 @@ cd backend && npm run disable-demo
 ```
 - Колдонуучу өз dev серверлерин (4000, 5173) иштетип отурат: аларды өчүрбөңүз.
 - Демо аккаунттар (`admin`, `seller1`, `seller2`, `registrar`) жергиликтүү базада гана бар. Баарынын сырсөзү бирдей: `Demo2026!`.
+- Google менен кирүү: `POST /api/auth/google` (`credential` = Google ID-токени, сервер `google-auth-library` менен текшерет). Колдонуучу `User.email` боюнча табылат; тизмеде жок email кире албайт. `ADMIN_EMAILS`'теги email биринчи киргенде ADMIN болуп түзүлөт. `GET /api/auth/config` login барагына `googleClientId` берет (бош болсо, баскыч жашырылат). Админ колдонуучуну email менен кошсо, сырсөз милдеттүү эмес.
 - Кирүү `POST /api/auth/login` аркылуу `{username, password}` менен болот. Жооп `accessToken` берет, аны `Authorization: Bearer ...` башында жөнөтөсүз. Cookie колдонулбайт.
 
 ## Ролдор жана беттер
@@ -73,7 +74,9 @@ cd backend && npm run disable-demo
   - `DIRECT_URL`: түз дарек;
   - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`;
   - `CORS_ORIGIN`;
-  - `NODE_ENV=production`.
+  - `NODE_ENV=production`;
+  - `GOOGLE_CLIENT_ID` (Google Cloud → OAuth client ID, Web application; origins: `https://paidalan-crm.vercel.app`, `http://localhost:5173`);
+  - `ADMIN_EMAILS=kgtube004@gmail.com`.
 
   Даректерде `channel_binding=require` болбошу керек. Сырсөздөр Vercel'де гана сакталат: аларды бул файлга, коддун ичине же коммиттерге жазбаңыз.
 - Продакшн базада демо маалымат жок. Биринчи админ (`admin`) 2026-12-13'тө `create-admin` скрипти менен түзүлгөн.

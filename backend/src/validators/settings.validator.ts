@@ -52,6 +52,9 @@ export const customFieldSchema = z
 
 export const reorderSchema = z.object({ ids: z.array(id).min(1).max(200) });
 
+/** Google аккаунтунун email'и (кичине тамга менен сакталат) */
+const email = z.string().trim().toLowerCase().max(200).email({ message: 'v.email' });
+
 export const userCreateSchema = z.object({
   name: z.string().trim().min(2).max(100),
   username: z
@@ -61,10 +64,12 @@ export const userCreateSchema = z.object({
     .min(3)
     .max(50)
     .regex(/^[a-z0-9._]+$/, { message: 'v.username' }),
-  password: z.string().min(8).max(100),
+  // Google менен кирсе, сырсөз милдеттүү эмес (email'ди гана берсе болот)
+  password: z.string().min(8).max(100).optional(),
+  email: email.optional(),
   role: z.enum(ROLES),
   phone: optionalText(30),
-});
+}).refine((v) => !!v.password || !!v.email, { message: 'v.passwordOrEmail', path: ['password'] });
 
 export const userUpdateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
@@ -72,6 +77,7 @@ export const userUpdateSchema = z.object({
   phone: optionalText(30),
   isActive: z.boolean().optional(),
   password: z.string().min(8).max(100).optional(),
+  email: email.nullable().optional(),
 });
 
 export const transferSchema = z.object({ toUserId: id });

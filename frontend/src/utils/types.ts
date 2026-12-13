@@ -327,6 +327,7 @@ export interface StaffUser {
   id: string;
   name: string;
   username: string;
+  email: string | null;
   role: Role;
   phone: string | null;
   isActive: boolean;
