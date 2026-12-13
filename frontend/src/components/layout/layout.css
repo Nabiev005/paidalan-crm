@@ -38,10 +38,6 @@
   max-width: 180px;
   object-fit: contain;
 }
-/* Логотиптин ак фону караңгы режимде тегерек бурчтуу белгидей көрүнсүн */
-:root[data-theme='dark'] .logo img {
-  border-radius: 8px;
-}
 
 .logo-fallback {
   display: inline-flex;
