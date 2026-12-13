@@ -1,0 +1,178 @@
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 860px;
+}
+.settings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.settings-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+}
+.settings-list li.inactive {
+  opacity: 0.55;
+}
+.settings-order {
+  display: flex;
+  flex-direction: column;
+}
+.settings-order .btn {
+  height: 22px;
+  width: 28px;
+}
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-border);
+  cursor: pointer;
+  padding: 0;
+}
+.swatch.active {
+  box-shadow: 0 0 0 2px var(--color-text);
+}
+.swatch-custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.swatch-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Которгуч */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  border: 1px solid var(--color-border);
+  transition: background var(--transition);
+}
+.switch span::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 26, 51, 0.25);
+  transition: transform var(--transition);
+}
+.switch input:checked + span {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+}
+.switch input:checked + span::after {
+  transform: translateX(16px);
+}
+.switch input:focus-visible + span {
+  box-shadow: var(--focus-ring);
+}
+.setting-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+.chip-remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0 0 0 4px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.audit-data {
+  display: inline-block;
+  max-width: 360px;
+}
+
+/* Воронканы тандоо */
+.pipeline-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pipeline-pick:hover { background: var(--color-surface-2, rgba(81, 112, 255, 0.06)); }
+.pipeline-pick.active {
+  border-color: var(--color-brand, #5170ff);
+  background: rgba(81, 112, 255, 0.08);
+}
+.pipeline-pick:focus-visible { outline: 2px solid var(--color-brand, #5170ff); outline-offset: 2px; }
+
+/* Меню жөндөөлөрү */
+.menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.menu-row {
+  display: grid;
+  grid-template-columns: auto 28px minmax(160px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, #e3e7f3);
+  border-radius: var(--radius-sm, 8px);
+}
+.menu-row.hidden-page { opacity: 0.55; }
+.menu-row .menu-icon { display: grid; place-items: center; color: var(--color-text-muted, #5d6585); }
+.menu-roles { display: flex; gap: 6px; flex-wrap: wrap; }
+.menu-roles label {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; padding: 3px 8px; border-radius: 999px;
+  border: 1px solid var(--color-border, #e3e7f3); cursor: pointer;
+}
+.menu-roles label.on { border-color: var(--color-brand, #5170ff); background: rgba(81, 112, 255, 0.08); }
+.menu-roles input { margin: 0; }
+.menu-roles label.locked { cursor: not-allowed; opacity: 0.7; }
+.menu-toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 16px; }
+@media (max-width: 720px) {
+  .menu-row { grid-template-columns: auto 1fr; }
+  .menu-row .menu-icon { display: none; }
+}

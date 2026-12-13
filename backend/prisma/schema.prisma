@@ -1,0 +1,279 @@
+// Paidalan Techno CRM — ноутбук сатуучу дүкөндүн кардарлар базасы
+// Бардык акча суммалары тыйын менен бүтүн сан (Int): 54 900 сом = 5490000
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// ADMIN — баары; SELLER — өз кардарлары, этаптар, задачалар, сатуулар; REGISTRAR — кардар каттоо гана
+enum Role {
+  ADMIN
+  SELLER
+  REGISTRAR
+}
+
+/// Этаптын мааниси: OPEN — иштелип жатат, WON — сатылды, LOST — баш тартты
+enum StageKind {
+  OPEN
+  WON
+  LOST
+}
+
+/// Админ кошкон талаанын түрү
+enum FieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  MONEY
+  SELECT
+  DATE
+  CHECKBOX
+}
+
+enum ActivityType {
+  CREATED
+  UPDATED
+  STAGE_CHANGED
+  ASSIGNED
+  NOTE
+  TASK_CREATED
+  TASK_DONE
+  PURCHASE
+}
+
+model User {
+  id               String    @id @default(cuid())
+  username         String    @unique
+  name             String
+  phone            String?
+  role             Role
+  passwordHash     String
+  isActive         Boolean   @default(true)
+  isDemo           Boolean   @default(false)
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  tokenVersion     Int       @default(0)
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  ownedClients   Client[]   @relation("ClientOwner")
+  createdClients Client[]   @relation("ClientCreator")
+  purchases      Purchase[]
+  assignedTasks  Task[]     @relation("TaskAssignee")
+  createdTasks   Task[]     @relation("TaskCreator")
+  activities     Activity[]
+  auditLogs      AuditLog[]
+}
+
+/// Дүкөндүн маалыматы (бир гана жазуу, id = 1)
+model Setting {
+  id          Int      @id @default(1)
+  companyName String   @default("Paidalan Techno")
+  phone       String?
+  address     String?
+  /// Регистратор каттаган жаңы кардар сатуучуларга кезек менен автоматтык бөлүштүрүлөт
+  autoAssign  Boolean  @default(false)
+  /// Менюнун жөндөөсү: беттердин ирети, аты, жашырылганы, кайсы ролдор көрөрү
+  menu        Json?
+  /// Башкы беттин виджеттери
+  dashboard   Json?
+  updatedAt   DateTime @updatedAt
+}
+
+/// Воронка (мисалы: «Ноутбук сатуу», «Корпоративдик кардарлар»). Ар биринин өз этаптары бар
+model Pipeline {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#5170FF")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  stages PipelineStage[]
+}
+
+/// Админ түзгөн отчет беттери: өз чыпкалары жана виджеттери менен
+model ReportPage {
+  id        String   @id @default(cuid())
+  name      String
+  /// { pipelineId?, sourceId?, ownerId? }
+  filters   Json     @default("{}")
+  /// [{ id, type, size, options? }]
+  widgets   Json     @default("[]")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Воронканын этаптары — админ өзү кошот, атын, түсүн, тартибин өзгөртөт
+model PipelineStage {
+  id         String    @id @default(cuid())
+  pipelineId String
+  pipeline   Pipeline  @relation(fields: [pipelineId], references: [id], onDelete: Restrict)
+  name       String
+  color      String    @default("#5170FF")
+  kind       StageKind @default(OPEN)
+  sortOrder  Int       @default(0)
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  clients Client[]
+
+  @@index([sortOrder])
+  @@index([pipelineId])
+}
+
+/// Кардар кайдан келди: Instagram, WhatsApp, TikTok ж.б.
+model LeadSource {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#5170FF")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  clients Client[]
+}
+
+/// Задачанын түрлөрү: чалуу, жолугушуу, WhatsApp'ка жазуу ж.б.
+model TaskType {
+  id        String   @id @default(cuid())
+  name      String
+  /// lucide иконкасынын ачкычы: phone | message | meeting | mail | other
+  icon      String   @default("other")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  tasks Task[]
+}
+
+/// Кардардын карточкасындагы кошумча талаалар — админ өзү түзөт
+model CustomField {
+  id         String    @id @default(cuid())
+  label      String
+  type       FieldType @default(TEXT)
+  /// SELECT түрү үчүн тандоолор
+  options    String[]  @default([])
+  required   Boolean   @default(false)
+  /// Кардарлар тизмесинде мамыча катары көрсөтүлөт
+  showInList Boolean   @default(false)
+  sortOrder  Int       @default(0)
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+}
+
+model Client {
+  id             String        @id @default(cuid())
+  name           String
+  phone          String
+  phone2         String?
+  sourceId       String?
+  source         LeadSource?   @relation(fields: [sourceId], references: [id])
+  stageId        String
+  stage          PipelineStage @relation(fields: [stageId], references: [id])
+  /// Жооптуу сатуучу
+  ownerId        String?
+  owner          User?         @relation("ClientOwner", fields: [ownerId], references: [id])
+  /// Каттаган кызматкер (көбүнчө регистратор)
+  createdById    String
+  createdBy      User          @relation("ClientCreator", fields: [createdById], references: [id])
+  /// Кошумча талаалардын маанилери: { [customFieldId]: value }
+  fields         Json          @default("{}")
+  note           String?
+  lostReason     String?
+  stageChangedAt DateTime      @default(now())
+  wonAt          DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  purchases  Purchase[]
+  tasks      Task[]
+  activities Activity[]
+
+  @@index([phone])
+  @@index([stageId])
+  @@index([ownerId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+/// Кардар сатып алган ноутбук
+model Purchase {
+  id            String   @id @default(cuid())
+  clientId      String
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  sellerId      String
+  seller        User     @relation(fields: [sellerId], references: [id])
+  product       String
+  amount        Int
+  paymentMethod String?
+  note          String?
+  purchasedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  @@index([purchasedAt])
+  @@index([sellerId])
+  @@index([clientId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  typeId      String?
+  type        TaskType? @relation(fields: [typeId], references: [id])
+  title       String
+  dueAt       DateTime
+  assigneeId  String
+  assignee    User      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdById String
+  createdBy   User      @relation("TaskCreator", fields: [createdById], references: [id])
+  doneAt      DateTime?
+  result      String?
+  createdAt   DateTime  @default(now())
+
+  @@index([assigneeId, doneAt])
+  @@index([dueAt])
+  @@index([clientId])
+}
+
+/// Кардардын тарыхы (timeline): каттоо, этап өзгөрүшү, эскертмелер, задачалар, сатуулар
+model Activity {
+  id        String       @id @default(cuid())
+  clientId  String
+  client    Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id])
+  type      ActivityType
+  text      String?
+  data      Json?
+  createdAt DateTime     @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

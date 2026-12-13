@@ -1,0 +1,134 @@
+# Деплой: Vercel + Neon (же Supabase)
+
+Бул колдонмо Paidalan Techno CRM'ди (ноутбук дүкөнүнүн кардарлар базасы) интернетке чыгаруу кадамдарын көрсөтөт. Vercel'де бир долбоор жайгашат: `/api/*` суроолору Express backend'ке (serverless функция), калганы React frontend'ке кетет.
+
+## 1. Маалымат базасын түзүү
+
+### Neon (сунушталат)
+1. https://neon.tech сайтында катталып, жаңы долбоор түзүңүз. Регион катары Европаны (Frankfurt) тандаңыз.
+2. **Connection string** бөлүмүнөн эки URL алыңыз:
+   - **Pooled** (`-pooler` деген сөз бар) → `DATABASE_URL`. Аягына `?sslmode=require&pgbouncer=true&connection_limit=1` кошуңуз.
+   - **Direct** (pooler'сиз) → `DIRECT_URL`. Аягына `?sslmode=require` кошуңуз.
+
+### Supabase
+1. Жаңы долбоор түзүңүз: Project Settings → Database → Connection string.
+2. **Transaction pooler** (6543-порт) → `DATABASE_URL`, аягына `?pgbouncer=true&connection_limit=1` кошуңуз.
+3. **Session / Direct** (5432-порт) → `DIRECT_URL`.
+
+> Prisma миграциялары `DIRECT_URL` аркылуу, ал эми колдонмонун суроолору pooled `DATABASE_URL` аркылуу жүрөт.
+
+## 2. Кодду GitHub'га жүктөө
+
+```bash
+git init
+git add .
+git commit -m "Paidalan Techno CRM"
+git remote add origin https://github.com/<аккаунт>/paidalan-crm.git
+git push -u origin main
+```
+
+`.env` файлдары `.gitignore` аркылуу жабылган, алар GitHub'га түшпөйт. Муну `git status` менен текшериңиз.
+
+## 3. Vercel'де долбоор түзүү
+
+1. https://vercel.com → **Add New → Project** → GitHub репозиторийин тандаңыз.
+2. **Root Directory**: репозиторийдин түбү (`./`) бойдон калсын. Framework Preset: **Other**.
+3. Settings → General → **Node.js Version**: **22.x** тандаңыз (Vercel'де Node 18 жок, Node 20 эскирген).
+4. Build буйруктарын өзгөртпөңүз, алар `vercel.json` ичинде жазылган:
+   - install: backend жана frontend пакеттери орнотулат;
+   - build: `prisma generate` → `prisma migrate deploy` (миграциялар автоматтык түрдө колдонулат) → frontend build;
+   - output: `frontend/dist`.
+
+## 4. Environment Variables
+
+Vercel → Project → Settings → **Environment Variables** бөлүмүнө (Production жана Preview үчүн) кошуңуз:
+
+| Өзгөрмө | Мааниси |
+|---|---|
+| `DATABASE_URL` | Pooled URL (1-кадам) |
+| `DIRECT_URL` | Direct URL (1-кадам) |
+| `JWT_ACCESS_SECRET` | `openssl rand -hex 32` |
+| `JWT_REFRESH_SECRET` | `openssl rand -hex 32` (башка маани) |
+| `JWT_ACCESS_TTL` | `15m` |
+| `JWT_REFRESH_TTL` | `1d` |
+| `JWT_REFRESH_TTL_REMEMBER` | `30d` |
+| `CORS_ORIGIN` | `https://paidalan-crm.vercel.app` (өз доменди(лерди) үтүр менен) |
+| `NODE_ENV` | `production` |
+
+Андан кийин **Deploy** баскычын басыңыз. Өзгөрмө туура эмес болсо, `env.ts` катаны функциянын логуна жазат жана сервер башталбайт. Логду Vercel → Deployments → Functions бөлүмүнөн караңыз.
+
+## 5. Биринчи администраторду түзүү
+
+Продакшн базасына демо маалымат **киргизбеңиз**. Seed продакшнда атайын бөгөттөлгөн. Анын ордуна өзүңүздүн компьютериңизден админдин (ADMIN) аккаунтун түзүңүз:
+
+```bash
+cd backend
+DATABASE_URL="<DIRECT_URL>" \
+ADMIN_USERNAME="admin" \
+ADMIN_NAME="Аты Жөнү" \
+ADMIN_PASSWORD="<күчтүү сырсөз>" \
+npm run create-admin
+```
+
+`ADMIN_PASSWORD` берилбесе, скрипт кокус сырсөз түзүп, аны экранга бир жолу гана чыгарат.
+
+Андан кийин сайтка кирип, **Жөндөөлөр** бөлүмүндө:
+
+1. **Компания**: дүкөндүн аты, телефону, дареги.
+2. **Кадамдар**, **Булактар**, **Тапшырма түрлөрү**: база бош болсо, `create-admin` баштапкы маанилерди өзү кошот (Жаңы кардар → … → Сатылды / Баш тартты; Instagram, WhatsApp, TikTok…). Аларды өз иш тартибиңизге ылайыктаңыз.
+3. **Кошумча талаалар** (керек болсо): «Каражаты», «Кызыккан ноутбук» ж.б.
+4. Менюдагы **Колдонуучулар** бетинен сатуучуларды жана каттоочуларды кошуңуз.
+
+## 6. Демо аккаунттарды өчүрүү
+
+Эгер базага демо маалымат киргизилген болсо (мисалы, сыноо үчүн `SEED_FORCE=1` менен), продакшнга чыгаардан мурун:
+
+```bash
+cd backend
+DATABASE_URL="<DIRECT_URL>" npm run disable-demo
+```
+
+Скрипт иштеши үчүн базада жок дегенде бир активдүү, демо эмес ADMIN болушу керек. Болбосо, скрипт эч нерсе өзгөртпөйт, анткени ансыз системага эч ким кире албай калат. Скрипт демо колдонуучуларды өчүрөт, сырсөздөрүн кокус маанилерге алмаштырат жана ачык сессияларын жараксыз кылат.
+
+## 7. Түнкү бэкап (GitHub Actions)
+
+`.github/workflows/db-backup.yml` күн сайын Бишкек убактысы менен 03:00дө иштейт.
+
+1. GitHub → репозиторий → Settings → Secrets and variables → **Actions** бөлүмүнө эки сыр кошуңуз:
+   - `BACKUP_DATABASE_URL`: базанын **direct** URL'и;
+   - `BACKUP_PASSPHRASE`: бэкапты шифрлөөчү узун сырсөз. Аны коопсуз жерде сактаңыз, ансыз бэкапты ачууга болбойт.
+2. Actions → **Түнкү бэкап (шифрленген)** → **Run workflow** менен кол менен бир жолу иштетип, текшериңиз.
+3. Бэкап `*.sql.gz.gpg` файлы болуп, 14 күн artifact катары сакталат.
+
+Бэкаптан калыбына келтирүү:
+
+```bash
+gpg --decrypt paidalan-YYYYMMDD-HHMMSS.sql.gz.gpg | gunzip | psql "<DIRECT_URL>"
+```
+
+Жергиликтүү бэкап: `BACKUP_PASSPHRASE=... DATABASE_URL=... backend/scripts/backup-db.sh`.
+
+## 8. Өз домен
+
+Vercel → Project → Settings → **Domains** → доменди кошуп, DNS жазууларын (A же CNAME) коюңуз. Андан кийин `CORS_ORIGIN` өзгөрмөсүнө жаңы доменди кошуп, долбоорду кайра деплой кылыңыз.
+
+## 9. Жаңыртуу
+
+`main` бутагына `git push` кылганда Vercel автоматтык түрдө кайра курат. Схема өзгөргөндө:
+
+```bash
+cd backend
+npx prisma migrate dev --name <өзгөртүүнүн_аты>   # жергиликтүү миграция түзүү
+git add prisma/migrations && git commit && git push
+```
+
+Vercel build учурунда `prisma migrate deploy` жаңы миграцияны продакшн базасына өзү колдонот.
+
+`20261213103713_pipelines_menu_reports` миграциясы бир нече сатуу жолун, менюну, башкы беттин бөлүктөрун жана эсеп беттерин кошот. Бар маалымат сакталат: мурунку кадамдардын баары «Ноутбук сатуу» деген биринчи сатуу жолуна өтөт, кардарлар ордунда калат.
+
+## Белгилүү чектөөлөр
+
+- **Rate limit** серверлин функциянын эсинде сакталат. Vercel бир нече инстанс иштеткенде, чек ар бир инстанска өзүнчө эсептелет. Катуураак коргоо керек болсо, Vercel Firewall'дун rate limit эрежесин кошуңуз.
+- Жергиликтүү Node.js 18 менен шайкеш болуш үчүн Prisma 5.22 колдонулат. Ал Vercel'деги Node 22де да иштейт. Prisma'ны жаңыртуу милдеттүү эмес.
+- **bcrypt** ордуна `bcryptjs` колдонулат. Алгоритм бирдей, бирок пакет таза JS'те жазылган, ошондуктан serverless'те компиляция көйгөйү жок.
+- Функциянын максималдуу убактысы 60 секунд (`vercel.json`). Excel экспорту чоң көлөмдө ушул чектен ашпашы керек.

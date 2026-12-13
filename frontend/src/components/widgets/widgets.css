@@ -1,0 +1,284 @@
+/* Виджеттердин тору: 12 мамыча. Башкы бетте жана отчет беттеринде колдонулат */
+.wgrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.wcell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wcell > .card,
+.wcell > .kpi {
+  flex: 1;
+}
+.w-3 { grid-column: span 3; }
+.w-4 { grid-column: span 4; }
+.w-6 { grid-column: span 6; }
+.w-8 { grid-column: span 8; }
+.w-12 { grid-column: span 12; }
+
+/* Түзөтүү режими */
+.wgrid.editing .wcell > .card,
+.wgrid.editing .wcell > .kpi {
+  outline: 2px dashed color-mix(in srgb, var(--color-brand) 45%, transparent);
+  outline-offset: 2px;
+}
+.wcontrols {
+  position: absolute;
+  top: -14px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-pop);
+}
+.wbtn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.wbtn:hover:not(:disabled) {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+.wbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wbtn.danger:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.wsizes {
+  display: inline-flex;
+  background: var(--color-page);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+}
+.wsizes button {
+  min-width: 26px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.wsizes button.on {
+  background: var(--color-brand);
+  color: #fff;
+}
+.wselect {
+  height: 28px;
+  max-width: 150px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  background: var(--color-card);
+}
+.wadd {
+  min-height: 140px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.wadd:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+.wcatalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.wcatalog-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wcatalog-item:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+.wcatalog-item .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wcatalog-item strong {
+  font-weight: var(--font-weight-medium);
+}
+.wcatalog-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  flex-shrink: 0;
+}
+.edit-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-text);
+  color: #fff;
+  box-shadow: var(--shadow-pop);
+}
+.edit-bar .grow {
+  font-size: var(--font-size-sm);
+}
+.edit-bar .btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-color: transparent;
+}
+
+@media (max-width: 1100px) {
+  .w-3,
+  .w-4 { grid-column: span 6; }
+  .w-8 { grid-column: span 12; }
+}
+@media (max-width: 700px) {
+  .wgrid > .wcell { grid-column: span 12; }
+  .wcatalog { grid-template-columns: 1fr; }
+}
+
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.top-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.top-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-hover);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+}
+/* Воронка */
+.funnel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.funnel li {
+  display: grid;
+  grid-template-columns: 120px 1fr 40px;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+.funnel-label {
+  font-size: var(--font-size-sm);
+}
+.funnel-bar {
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  overflow: hidden;
+}
+.funnel-bar span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+.funnel-count {
+  text-align: right;
+  font-weight: 600;
+}
+.mini-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.mini-tasks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.mini-tasks li:hover {
+  background: var(--color-page);
+}
+.mini-tasks .task-type-icon {
+  margin-top: 3px;
+}
+
+/* Отчет бетинин чыпкалары */
+.report-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.report-filters .select {
+  width: auto;
+  min-width: 170px;
+}
+.report-title-input {
+  font-size: 22px;
+  font-weight: 700;
+  max-width: 420px;
+  margin-bottom: 4px;
+}

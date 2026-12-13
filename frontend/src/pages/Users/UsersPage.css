@@ -1,0 +1,106 @@
+.users-toolbar {
+  padding-bottom: var(--space-4);
+}
+.avatar-off {
+  background: var(--color-page);
+  color: var(--color-text-muted);
+}
+.users-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.users-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.users-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+}
+.users-stat-value {
+  font-size: var(--font-size-xl, 22px);
+  font-weight: var(--font-weight-semibold);
+}
+.users-audit {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.users-audit li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.users-audit li:last-child {
+  border-bottom: 0;
+}
+.users-actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.role-card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.role-card svg {
+  color: var(--color-brand);
+}
+.role-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.role-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--space-3);
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.role-option svg {
+  color: var(--color-text-muted);
+}
+.role-option:hover {
+  border-color: var(--color-brand);
+}
+.role-option.active {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  box-shadow: 0 0 0 1px var(--color-brand);
+}
+.role-option.active svg {
+  color: var(--color-brand);
+}
+@media (max-width: 800px) {
+  .role-cards,
+  .role-picker {
+    grid-template-columns: 1fr;
+  }
+}

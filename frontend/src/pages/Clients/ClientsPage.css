@@ -1,0 +1,15 @@
+.clients-filter {
+  width: 190px;
+}
+.kpi-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 640px;
+}
+@media (max-width: 640px) {
+  .clients-filter {
+    width: 100%;
+  }
+  .kpi-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

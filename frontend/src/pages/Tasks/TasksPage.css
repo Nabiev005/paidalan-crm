@@ -1,0 +1,51 @@
+.tasks-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.tasks-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+}
+.tasks-row.is-overdue {
+  border-left: 3px solid var(--color-danger);
+}
+.tasks-row.done .task-title {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+.tasks-client {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 220px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+}
+.tasks-client:hover {
+  background: var(--color-page);
+}
+@media (max-width: 720px) {
+  .tasks-row {
+    flex-wrap: wrap;
+  }
+  .tasks-client {
+    width: 100%;
+  }
+}

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel
+coverage/
+backups/
+*.sql.gz
+*.sql.gz.gpg
+
+# Жергиликтүү сыноо базасы
+.localdb/
+_archive/
+*.tsbuildinfo

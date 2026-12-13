@@ -1,0 +1,101 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(81, 112, 255, 0.14), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(81, 112, 255, 0.1), transparent 45%),
+    var(--color-page);
+  position: relative;
+}
+.login-lang {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}
+.login-card {
+  width: min(420px, 100%);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.login-logo {
+  display: flex;
+  justify-content: center;
+}
+.login-logo .logo img {
+  max-height: 96px;
+  max-width: 220px;
+}
+.login-eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.login-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-border);
+}
+.login-demo-title {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.login-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.login-demo-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.login-demo-btn svg {
+  color: var(--color-brand);
+  flex-shrink: 0;
+}
+.login-demo-btn span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.login-demo-btn strong {
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+}
+.login-demo-btn small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+.login-demo-btn:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+.login-demo-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 480px) {
+  .login-card {
+    padding: var(--space-6) var(--space-5);
+  }
+}
