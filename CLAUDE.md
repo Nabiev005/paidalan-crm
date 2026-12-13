@@ -1,0 +1,81 @@
+# Paidalan Techno CRM
+
+Бишкектеги (Кыргызстан) ноутбук дүкөнү үчүн кардарлар базасы. Таш-Көмүр эмес, **Бишкек**. Колдонуучу кыргызча жазат: жоопторду, отчетторду жана коммит билдирүүлөрүн кыргызча жазыңыз.
+
+## Стек
+- **backend/**: Node + Express + TypeScript (tsx), Prisma 5.22, PostgreSQL, Zod.
+- **frontend/**: React 18 + Vite, Recharts, lucide-react, i18next.
+- **api/index.ts**: Vercel функциясы, `backend/src/app` Express тиркемесин экспорттойт.
+- Түпкү `tsconfig.json` Vercel'дин `api/` функциясын `strict` режимде текшерүү үчүн гана керек.
+
+## Буйруктар
+```
+# Жергиликтүү база (embedded-postgres, порт 54329, логин/сырсөз postgres/postgres)
+cd .localdb && node start.mjs
+
+cd backend && npm run dev        # API, порт 4000 (tsx watch)
+cd frontend && npm run dev       # Vite, порт 5173
+cd backend && npx tsc --noEmit && npx vitest run
+cd frontend && npx tsc --noEmit && npx vitest run && npm run build
+cd backend && npm run db:seed    # демо маалымат (базадагынын баарын жаңыдан түзөт!)
+cd backend && npm run create-admin   # ADMIN_USERNAME=... (сырсөз берилбесе, кокус сырсөз чыгат)
+cd backend && npm run disable-demo
+```
+- Колдонуучу өз dev серверлерин (4000, 5173) иштетип отурат: аларды өчүрбөңүз.
+- Демо аккаунттар (`admin`, `seller1`, `seller2`, `registrar`) жергиликтүү базада гана бар. Баарынын сырсөзү бирдей: `Demo2026!`.
+- Кирүү `POST /api/auth/login` аркылуу `{username, password}` менен болот. Жооп `accessToken` берет, аны `Authorization: Bearer ...` башында жөнөтөсүз. Cookie колдонулбайт.
+
+## Ролдор жана беттер
+- Ролдор: ADMIN, SELLER (сатуучу), REGISTRAR (каттоочу). Уруксаттар `backend/src/config/permissions.ts` жана frontend'деги `usePermissions` аркылуу текшерилет.
+- Беттер: башкы бет, сатуу жолдору (канбан), кардарлар, сатып алгандар, тапшырмалар, талдоо, колдонуучулар, жөндөөлөр, эсеп беттери (`/r/:id`), лендинг/колдонмо.
+- Админ өзү жөндөйт:
+  - **сатуу жолдору** (`Pipeline`), ар биринин өз кадамдары (`PipelineStage.pipelineId`);
+  - **менюну** (`Setting.menu`): аты, ирети, жашыруу, ролдор. Менюдан жашырылган бетти шилтеме аркылуу да ачууга болбойт;
+  - **башкы беттин бөлүктөрүн** (`Setting.dashboard`, `backend/src/config/layout.ts`, `frontend/src/components/widgets/`);
+  - **эсеп беттерин** (`ReportPage`): өз чыпкалары (`pipelineId`, `sourceId`, `ownerId`) жана өз бөлүктөрү.
+
+## Спецификациянын эрежелери (бузбаңыз)
+- Акча базада тыйын менен, `Int` түрүндө сакталат. Ал эми UI'да сом менен көрсөтүлөт (`utils/format.ts`).
+- Ар бир өзгөртүү `AuditLog`'ко жазылат (`utils/audit.ts`). Бири-бирине байланышкан өзгөртүүлөр `prisma.$transaction` ичинде аткарылат. Өчүрүү soft delete аркылуу болот.
+- Бардык маршруттар Zod менен текшерилет. Каталар колдонуучунун тилинде кайтарылат (`backend/src/i18n/index.ts`, тил `Accept-Language` башынан алынат).
+- `env.ts` бардык өзгөрмөлөрдү Zod менен текшерет. `.env` git'ке кирбейт.
+- Helmet жана CORS колдонулат: CORS үчүн `CORS_ORIGIN`'де үтүр менен бөлүнгөн тизме гана уруксат. Rate limit бар, `/api/auth` үчүн катуураак.
+- UI'дагы бардык тексттер `frontend/src/i18n/locales/ky.json` жана `ru.json` файлдарында турат. Эки файлдын ачкычтары бирдей болушу керек. Көптүк формалары (`_one/_few/_many/_other`) орусча гана болот.
+
+## Кыргызча терминдер (орусча кирме сөз колдонбоңуз)
+| Орусча | Кыргызча |
+|---|---|
+| Воронка | Сатуу жолу / сатуу жолдору |
+| Этап | Кадам («баскыч» эмес: ал «кнопка» дегенди билдирет) |
+| Задача | Тапшырма |
+| Конверсия | Сатып алуу үлүшү |
+| Отчет | Эсеп (эсеп бети) |
+| Анализ | Талдоо |
+| Регистратор | Каттоочу |
+| Сумма | Баасы / акча |
+| Дата | Күнү |
+| Журнал (audit) | Өзгөртүүлөр тарыхы |
+| Орточо чек | Орточо сатуу |
+| Блок/виджет | Бөлүк |
+| Карточка | Карта |
+| Демо | Сыноо |
+| Заказ | Буйрутма |
+
+Ушул сөздөр атайын калтырылды: система, логин, меню, админ, аккаунт, телефон, модель, браузер, сервер, айлардын кыскача аттары («Янв», «Фев»…).
+
+## Деплой (продакшн)
+- GitHub: https://github.com/Nabiev005/paidalan-crm, `main` бутагы. Vercel ар бир пушта өзү деплой кылат.
+- Vercel: долбоордун аты `paidalan-crm`, дареги https://paidalan-crm.vercel.app.
+  - `vercel-build` буйругу `prisma generate`, андан кийин `prisma migrate deploy`, анан frontend'дин build'ин иштетет.
+- База: Neon PostgreSQL, `eu-central-1` (Франкфурт). Ушул себептен Vercel'деги Function Region'ду Франкфурт (fra1) кылуу сунушталат.
+- Vercel'деги өзгөрмөлөр:
+  - `DATABASE_URL`: pooled дарек (`-pooler`), аягында `&pgbouncer=true&connection_limit=1`;
+  - `DIRECT_URL`: түз дарек;
+  - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`;
+  - `CORS_ORIGIN`;
+  - `NODE_ENV=production`.
+
+  Даректерде `channel_binding=require` болбошу керек. Сырсөздөр Vercel'де гана сакталат: аларды бул файлга, коддун ичине же коммиттерге жазбаңыз.
+- Продакшн базада демо маалымат жок. Биринчи админ (`admin`) 2026-12-13'тө `create-admin` скрипти менен түзүлгөн.
+- Бул компьютерде GitHub'га кирүү жөндөлгөн эмес: HTTPS кирүү маалыматы жок, SSH ачкыч жок, `gh` жок. Ошондуктан `git push` буйругун колдонуучу өзү иштетет.
+- Толук нускама: `DEPLOYMENT.md`.
