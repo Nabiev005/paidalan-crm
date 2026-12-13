@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, formatKey, formatMoney, fromDateTimeInput, parseSom, tint, toDateTimeInput } from './format';
+import { formatDate, formatDateTime, formatKey, formatMoney, fromDateTimeInput, onDark, parseSom, tint, toDateTimeInput } from './format';
 
 const nb = (s: string) => s.replace(/ /g, ' ');
 
@@ -32,5 +32,13 @@ describe('CRM жардамчылары', () => {
   it('tint', () => {
     expect(tint('#5170FF', 0.5)).toBe('rgba(81, 112, 255, 0.5)');
     expect(tint('bad')).toBe('var(--color-brand-soft)');
+  });
+});
+
+describe('onDark', () => {
+  it('өтө караңгы түстү гана караңгы режим үчүн ачыгыраак кылат', () => {
+    expect(onDark('#141A33')).toBe('color-mix(in srgb, #141A33, #c5cbe6 var(--dark-lift))');
+    expect(onDark('#5170FF')).toBe('#5170FF');
+    expect(onDark('red')).toBe('red');
   });
 });

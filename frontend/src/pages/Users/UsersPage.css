@@ -63,7 +63,7 @@
   gap: 4px;
 }
 .role-card svg {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .role-picker {
   display: grid;
@@ -96,7 +96,7 @@
   box-shadow: 0 0 0 1px var(--color-brand);
 }
 .role-option.active svg {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 @media (max-width: 800px) {
   .role-cards,

@@ -43,14 +43,14 @@
   color: var(--color-success);
 }
 .btn-success-soft:hover:not(:disabled) {
-  background: #d3efdf;
+  background: color-mix(in srgb, var(--color-success-bg) 92%, var(--color-success));
 }
 .btn-danger-soft {
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 .btn-danger-soft:hover:not(:disabled) {
-  background: #f8dcdc;
+  background: color-mix(in srgb, var(--color-danger-bg) 92%, var(--color-danger));
 }
 .btn.is-current:disabled {
   opacity: 1;
@@ -146,7 +146,7 @@
 }
 .timeline-item.type-stage_changed .timeline-icon {
   border-color: var(--color-brand);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   background: var(--color-brand-soft);
 }
 
@@ -181,7 +181,7 @@
   place-items: center;
 }
 .task-check:hover:not(:disabled) {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .task-item.done .task-check {
   color: var(--color-success);

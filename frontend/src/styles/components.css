@@ -36,14 +36,14 @@
 }
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--color-brand);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .btn-soft {
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
 }
 .btn-soft:hover:not(:disabled) {
-  background: #e2e7ff;
+  background: color-mix(in srgb, var(--color-brand-soft) 92%, var(--color-brand));
 }
 .btn-ghost {
   background: transparent;
@@ -51,14 +51,14 @@
 }
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .btn-danger {
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 .btn-danger:hover:not(:disabled) {
-  background: #f9dcdc;
+  background: color-mix(in srgb, var(--color-danger-bg) 92%, var(--color-danger));
 }
 .btn-sm {
   height: var(--control-height-sm);
@@ -220,7 +220,7 @@
 .badge-info,
 .badge-brand {
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
 }
 .badge-neutral {
   background: var(--color-neutral-bg);
@@ -263,7 +263,7 @@
 }
 .chip:hover {
   border-color: var(--color-brand);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .chip.active {
   background: var(--color-brand);
@@ -324,7 +324,7 @@
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
-  background: #fafbff;
+  background: var(--color-surface-sunken);
 }
 .table td {
   padding: var(--space-3) var(--space-4);
@@ -338,7 +338,7 @@
   cursor: pointer;
 }
 .table tbody tr.clickable:hover td {
-  background: #f8f9ff;
+  background: var(--color-row-hover);
 }
 .table tbody tr.selected td {
   background: var(--color-brand-soft);
@@ -364,7 +364,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 26, 51, 0.4);
+  background: var(--color-overlay);
   z-index: var(--z-overlay);
   animation: fade-in 160ms ease;
 }
@@ -463,7 +463,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .kpi-icon.tone-warning {
   background: var(--color-warning-bg);
@@ -507,7 +507,7 @@
 /* ---------- Skeleton ---------- */
 .skeleton {
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, #eef0f8 25%, #f6f7fc 37%, #eef0f8 63%);
+  background: linear-gradient(90deg, var(--skeleton-1) 25%, var(--skeleton-2) 37%, var(--skeleton-1) 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -537,7 +537,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   margin-bottom: var(--space-2);
 }
 .empty-title {
@@ -562,7 +562,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
-  background: var(--color-text);
+  background: var(--color-inverse-bg);
   color: var(--color-text-inverse);
   box-shadow: var(--shadow-pop);
   animation: pop-toast 200ms ease;
@@ -670,7 +670,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
 }
@@ -725,7 +725,7 @@
 }
 .alert-info {
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
 }
 .list-plain {
   list-style: none;
@@ -784,6 +784,11 @@
   flex-shrink: 0;
   display: inline-block;
 }
+/* Караңгы режимде кара түстөгү чекит да көрүнсүн */
+:root[data-theme='dark'] .stage-dot,
+:root[data-theme='dark'] .source-dot {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
 .source-tag {
   display: inline-flex;
   align-items: center;
@@ -807,7 +812,7 @@
   white-space: nowrap;
 }
 .phone-link:hover {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .overdue-text {
   color: var(--color-danger);

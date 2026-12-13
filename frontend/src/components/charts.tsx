@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from 'recharts';
-import { formatKey, formatMoney, formatNumber } from '../utils/format';
+import { formatKey, formatMoney, formatNumber, onDark } from '../utils/format';
 
 const AXIS = { fontSize: 12, fill: 'var(--color-text-secondary)' };
 
@@ -48,7 +48,7 @@ export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' 
         <XAxis dataKey="key" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(k) => formatKey(String(k), months)} minTickGap={16} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
         <Tooltip content={<ChartTooltip labels={{ [dataKey]: label }} kind={{ [dataKey]: kind }} />} cursor={{ stroke: 'var(--color-text-muted)', strokeDasharray: '3 3' }} />
-        <Area type="monotone" dataKey={dataKey} stroke="var(--color-brand)" strokeWidth={2} fill={`url(#fill-${dataKey})`} activeDot={{ r: 5, strokeWidth: 2, stroke: '#fff' }} />
+        <Area type="monotone" dataKey={dataKey} stroke="var(--color-brand)" strokeWidth={2} fill={`url(#fill-${dataKey})`} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-card)' }} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -87,7 +87,7 @@ export function RankBars({ rows, kind = 'money' }: { rows: { label: string; valu
             </span>
           </div>
           <div className="progress" style={{ height: 10 }}>
-            <span style={{ width: `${Math.max(2, (r.value / max) * 100)}%`, ...(r.color ? { background: r.color } : {}) }} />
+            <span style={{ width: `${Math.max(2, (r.value / max) * 100)}%`, ...(r.color ? { background: onDark(r.color) } : {}) }} />
           </div>
         </li>
       ))}

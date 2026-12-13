@@ -44,7 +44,7 @@ p {
 }
 
 a {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   text-decoration: none;
 }
 

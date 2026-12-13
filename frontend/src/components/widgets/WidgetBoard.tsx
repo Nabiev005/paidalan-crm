@@ -12,7 +12,7 @@ import { Modal } from '../ui/Modal';
 import { SourceBadge, StageBadge } from '../ui/StatusBadges';
 import { ColumnChart, RankBars, TrendChart } from '../charts';
 import { TaskTypeIcon } from '../client/TaskTypeIcon';
-import { formatDateTime, formatMoney, formatNumber, formatPhone, initials } from '../../utils/format';
+import { formatDateTime, formatMoney, formatNumber, formatPhone, initials, onDark } from '../../utils/format';
 import type { AnalyticsData, DashboardData, ReportFilters, Widget, WidgetSize, WidgetType } from '../../utils/types';
 import { newWidget, SIZE_LABEL, WIDGET_GROUPS, WIDGETS } from './catalog';
 import './widgets.css';
@@ -240,7 +240,7 @@ function WidgetView({ widget, data, analytics, loading, filters }: { widget: Wid
                 <li key={s.id} onClick={() => navigate(`/pipeline/${funnel.id}`)} title={t('dashboard.openPipeline')}>
                   <span className="funnel-label ellipsis">{s.name}</span>
                   <span className="funnel-bar">
-                    <span style={{ width: `${Math.max(3, (s.count / max) * 100)}%`, background: s.color }} />
+                    <span style={{ width: `${Math.max(3, (s.count / max) * 100)}%`, background: onDark(s.color) }} />
                   </span>
                   <span className="funnel-count num">{s.count}</span>
                 </li>

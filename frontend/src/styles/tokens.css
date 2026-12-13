@@ -4,11 +4,21 @@
   --color-brand: #5170ff;
   --color-brand-hover: #3f5bea;
   --color-brand-soft: #eef1ff;
+  /* Бренд түсү текст катары (караңгы режимде ачыгыраак) */
+  --color-brand-text: #5170ff;
+  --color-brand-text-strong: #3f5bea;
 
   /* Беттер */
   --color-page: #f4f6ff;
   --color-card: #ffffff;
   --color-border: #e6e9f5;
+  --color-surface-sunken: #fafbff;
+  --color-row-hover: #f8f9ff;
+  --color-topbar: rgba(255, 255, 255, 0.86);
+  --color-overlay: rgba(20, 26, 51, 0.4);
+  --color-inverse-bg: #141a33;
+  --skeleton-1: #eef0f8;
+  --skeleton-2: #f6f7fc;
 
   /* Текст */
   --color-text: #141a33;
@@ -80,4 +90,58 @@
   --z-overlay: 50;
   --z-modal: 60;
   --z-toast: 70;
+
+  --dark-lift: 0%;
+
+  color-scheme: light;
+}
+
+/* Караңгы режим: ошол эле бренд, түнкү көк фон. Басып чыгарганда дайыма жарык. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --dark-lift: 55%;
+
+    --color-brand-hover: #6680ff;
+    --color-brand-soft: #1f2959;
+    --color-brand-text: #8b9fff;
+    --color-brand-text-strong: #a9b7ff;
+
+    --color-page: #0f1429;
+    --color-card: #171d38;
+    --color-border: #283056;
+    --color-surface-sunken: #131932;
+    --color-row-hover: #1d2445;
+    --color-topbar: rgba(15, 20, 41, 0.86);
+    --color-overlay: rgba(4, 6, 16, 0.62);
+    --color-inverse-bg: #2b3463;
+    --skeleton-1: #1c2343;
+    --skeleton-2: #252d52;
+
+    --color-text: #e8ebf8;
+    --color-text-secondary: #a7aecb;
+    --color-text-muted: #838baf;
+
+    --color-success: #4cd197;
+    --color-success-bg: #123327;
+    --color-warning: #f4a462;
+    --color-warning-bg: #3a2616;
+    --color-danger: #ff8f8f;
+    --color-danger-bg: #3e1c22;
+    --color-info: #a9b7ff;
+    --color-info-bg: #1f2959;
+    --color-neutral: #a7aecb;
+    --color-neutral-bg: #232a49;
+
+    --chart-1: #6d86ff;
+    --chart-2: #2cc28c;
+    --chart-3: #f59a4c;
+    --chart-4: #b07bf0;
+    --chart-5: #ef6390;
+    --chart-6: #38b8d8;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+    --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --focus-ring: 0 0 0 3px rgba(139, 159, 255, 0.4);
+  }
 }

@@ -38,6 +38,10 @@
   max-width: 180px;
   object-fit: contain;
 }
+/* Логотиптин ак фону караңгы режимде тегерек бурчтуу белгидей көрүнсүн */
+:root[data-theme='dark'] .logo img {
+  border-radius: 8px;
+}
 
 .logo-fallback {
   display: inline-flex;
@@ -49,7 +53,7 @@
 }
 
 .logo-fallback strong {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   font-weight: var(--font-weight-bold);
 }
 
@@ -86,7 +90,7 @@
 
 .nav-link:hover {
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 
 .nav-link.active {
@@ -132,7 +136,7 @@
 
 .lang-switch button.active {
   background: var(--color-card);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   box-shadow: var(--shadow-card);
 }
 
@@ -160,7 +164,7 @@
   gap: var(--space-3);
   height: 64px;
   padding: 0 var(--space-8);
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--color-topbar);
   backdrop-filter: saturate(1.4) blur(10px);
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--color-border);
@@ -179,7 +183,7 @@
 }
 .notif-button.active {
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .notif-badge {
   position: absolute;
@@ -235,7 +239,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
   white-space: nowrap;
 }
 .notif-chip.danger {
@@ -277,7 +281,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .notif-item.fresh .notif-icon {
   background: var(--color-card);
@@ -287,13 +291,13 @@
   color: var(--color-danger);
 }
 .kind-task_due .notif-icon {
-  background: #fff4e0;
-  color: #9a5b00;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 .kind-client_assigned .notif-icon,
 .kind-client_unassigned .notif-icon {
-  background: #e6f6ee;
-  color: #1f7a4d;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 .notif-body {
   flex: 1;

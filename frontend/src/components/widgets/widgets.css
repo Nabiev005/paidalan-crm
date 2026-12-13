@@ -54,7 +54,7 @@
 }
 .wbtn:hover:not(:disabled) {
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 .wbtn:disabled {
   opacity: 0.35;
@@ -100,7 +100,7 @@
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-card);
   background: none;
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   font: inherit;
   font-weight: var(--font-weight-medium);
   display: flex;
@@ -151,7 +151,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   flex-shrink: 0;
 }
 .edit-bar {
@@ -164,7 +164,7 @@
   flex-wrap: wrap;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
-  background: var(--color-text);
+  background: var(--color-inverse-bg);
   color: #fff;
   box-shadow: var(--shadow-pop);
 }
@@ -205,7 +205,7 @@
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
   flex-shrink: 0;

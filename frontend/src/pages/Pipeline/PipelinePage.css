@@ -83,7 +83,7 @@
   padding: 4px 8px;
   border-radius: var(--radius-sm);
   background: var(--color-brand-soft);
-  color: var(--color-brand-hover);
+  color: var(--color-brand-text-strong);
   min-width: 0;
 }
 .deal-task.overdue {

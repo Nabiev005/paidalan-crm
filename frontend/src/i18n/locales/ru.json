@@ -60,7 +60,9 @@
     "menu": "Меню",
     "language": "Язык",
     "changePassword": "Сменить пароль",
-    "notifications": "Уведомления"
+    "notifications": "Уведомления",
+    "themeDark": "Тёмная тема",
+    "themeLight": "Светлая тема"
   },
   "landing": {
     "navFlow": "Как это работает",

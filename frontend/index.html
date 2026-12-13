@@ -13,6 +13,14 @@
       rel="stylesheet"
     />
     <title>Paidalan Techno CRM</title>
+    <script>
+      // Тема React жүктөлгөнгө чейин коюлат: караңгы режимде ак "жарк" этпесин
+      try {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, UserPlus } from 'lucide-react';
+import { BookOpen, Menu, Moon, Sun, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Logo, Sidebar } from '../ui/Sidebar';
 import { ClientCardProvider, useClientCard } from '../../hooks/useClientCard';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermissions } from '../../hooks/usePermissions';
+import { useTheme } from '../../hooks/useTheme';
 import { ClientFormModal } from '../client/ClientFormModal';
 import { NotificationBell } from './NotificationBell';
 import './layout.css';
@@ -33,6 +34,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
   const { user } = useAuth();
   const { can } = usePermissions();
   const card = useClientCard();
+  const { theme, toggle } = useTheme();
   const [newOpen, setNewOpen] = useState(false);
   // Воронканын бетинде турса, жаңы кардар ошол воронкага түшөт
   const currentPipeline = useLocation().pathname.match(/^\/pipeline\/([^/]+)/)?.[1] ?? null;
@@ -49,6 +51,14 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
       <Link to="/guide" className="btn btn-ghost btn-icon" title={t('landing.guide')} aria-label={t('landing.guide')}>
         <BookOpen size={20} />
       </Link>
+      <button
+        className="btn btn-ghost btn-icon"
+        onClick={toggle}
+        title={t(theme === 'dark' ? 'nav.themeLight' : 'nav.themeDark')}
+        aria-label={t(theme === 'dark' ? 'nav.themeLight' : 'nav.themeDark')}
+      >
+        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
       <NotificationBell />
       {can('clients.create') && (
         <button className="btn btn-primary topbar-new" onClick={() => setNewOpen(true)} title={t('nav.newClient')}>

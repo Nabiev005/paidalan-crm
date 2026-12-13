@@ -70,7 +70,7 @@
   transition: border-color 0.15s, background 0.15s;
 }
 .login-demo-btn svg {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   flex-shrink: 0;
 }
 .login-demo-btn span {

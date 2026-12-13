@@ -120,6 +120,22 @@ export function daysSince(date: Date | string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000));
 }
 
+/**
+ * Админ тандаган өтө караңгы түс (мис. #141A33) караңгы режимде фонго сиңип кетпеши үчүн
+ * ачыгыраак кылынат. Жарык режимде түс өзгөрбөйт (--dark-lift: 0%).
+ */
+export function onDark(hex: string): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return lum < 0.06 ? `color-mix(in srgb, ${hex}, #c5cbe6 var(--dark-lift))` : hex;
+}
+
 /** Тексттеги түс (#RRGGBB) үчүн жарык фон */
 export function tint(hex: string, alpha = 0.12): string {
   const m = /^#([0-9a-f]{6})$/i.exec(hex);
