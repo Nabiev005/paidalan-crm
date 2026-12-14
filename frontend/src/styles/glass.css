@@ -15,6 +15,7 @@
   --glow-3: rgba(120, 100, 255, 0.16);
   --brand-gradient: linear-gradient(135deg, #6d88ff 0%, #5170ff 55%, #4560f0 100%);
   --brand-glow: 0 6px 18px rgba(81, 112, 255, 0.32);
+  --topbar-glass: rgba(255, 255, 255, 0.45);
 }
 
 @media screen {
@@ -33,6 +34,7 @@
     --color-row-hover: rgba(255, 255, 255, 0.04);
     --color-neutral-bg: rgba(255, 255, 255, 0.04);
     --brand-glow: 0 6px 22px rgba(81, 112, 255, 0.45);
+    --topbar-glass: rgba(10, 15, 36, 0.38);
   }
 }
 
@@ -73,6 +75,10 @@ body {
 }
 :root .app-topbar {
   border-bottom-color: var(--glass-border);
+  /* Артындагы мазмун бүдөмүк болуп көрүнүп турат */
+  background: var(--topbar-glass);
+  -webkit-backdrop-filter: saturate(1.8) blur(14px);
+  backdrop-filter: saturate(1.8) blur(14px);
 }
 /* Модал жана капталдагы карта айнектин үстүндө тунук эмес */
 :root .modal.card,
@@ -131,5 +137,14 @@ body {
     background: var(--color-card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* Телефондо ачылган меню мазмундун үстүндө турат: окулушу үчүн тунук эмес */
+@media (max-width: 960px) {
+  :root .sidebar {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: saturate(1.6) blur(24px);
+    backdrop-filter: saturate(1.6) blur(24px);
   }
 }

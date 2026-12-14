@@ -385,3 +385,62 @@
   }
 }
 
+
+/* ---------- Жыйналган меню (компьютерде) ---------- */
+.topbar-collapse {
+  display: none;
+}
+.logo-mini {
+  display: none;
+  border-radius: 10px;
+}
+.sidebar,
+.app-main {
+  transition: width 220ms ease, margin-left 220ms ease, transform 200ms ease;
+}
+@media (min-width: 961px) {
+  .topbar-collapse {
+    display: inline-flex;
+    margin-left: calc(-1 * var(--space-3));
+  }
+  .app-shell.collapsed {
+    --sidebar-width: 76px;
+  }
+  .collapsed .sidebar-top {
+    padding: var(--space-5) 0 var(--space-4);
+  }
+  .collapsed .sidebar-top .logo {
+    display: none;
+  }
+  .collapsed .logo-mini {
+    display: block;
+  }
+  .collapsed .sidebar-nav {
+    padding: var(--space-2) var(--space-3);
+    overflow-x: hidden;
+  }
+  .collapsed .nav-link {
+    justify-content: center;
+    padding: 0;
+  }
+  .collapsed .nav-link span {
+    display: none;
+  }
+  .collapsed .lang-switch {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .collapsed .user-card {
+    flex-direction: column;
+    padding: var(--space-2) 0;
+  }
+  .collapsed .user-card .grow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .app-main {
+    transition: none;
+  }
+}

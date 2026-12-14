@@ -31,7 +31,7 @@ export function Logo({ compact }: { compact?: boolean }) {
   );
 }
 
-export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function Sidebar({ open, collapsed = false, onClose }: { open: boolean; collapsed?: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { visible } = useMenu();
@@ -44,6 +44,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <div className="sidebar-top">
           <Logo />
+          <img className="logo-mini" src="/favicon.png" alt={t('app.name')} width={36} height={36} />
           <button className="btn btn-ghost btn-icon btn-sm sidebar-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={18} />
           </button>
@@ -51,7 +52,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
         <nav className="sidebar-nav" aria-label={t('nav.menu')}>
           {visible.map((item) => (
-            <NavLink key={item.key} to={item.path} end={item.path === '/'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={onClose}>
+            <NavLink key={item.key} to={item.path} end={item.path === '/'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={onClose} title={collapsed ? item.label : undefined}>
               <item.icon size={20} />
               <span>{item.label}</span>
             </NavLink>
@@ -67,7 +68,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             ))}
           </div>
           <div className="user-card">
-            <div className="avatar">{initials(user.name)}</div>
+            <div className="avatar" title={collapsed ? user.name : undefined}>{initials(user.name)}</div>
             <div className="grow">
               <div className="ellipsis" style={{ fontWeight: 600 }}>{user.name}</div>
               <div className="small muted">{t(`roles.${user.role}`)}</div>

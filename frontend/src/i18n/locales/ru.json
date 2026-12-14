@@ -62,7 +62,9 @@
     "changePassword": "Сменить пароль",
     "notifications": "Уведомления",
     "themeDark": "Тёмная тема",
-    "themeLight": "Светлая тема"
+    "themeLight": "Светлая тема",
+    "collapseMenu": "Свернуть меню",
+    "expandMenu": "Развернуть меню"
   },
   "landing": {
     "navFlow": "Как это работает",

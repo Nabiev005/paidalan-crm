@@ -31,6 +31,9 @@ function ChartTooltip({ active, payload, label, labels, kind }: TooltipProps<num
   );
 }
 
+/** Маалымат жок же аз болсо да ок кайталанган сандарсыз чыксын (0, 0, 0 же 1, 1 эмес) */
+const yDomain = (kind: 'money' | 'count') => [0, (max: number) => Math.max(max, kind === 'money' ? 100_000_00 : 4)] as [number, (m: number) => number];
+
 /** Убакыт боюнча бир көрсөткүч (киреше) — аянттуу сызык */
 export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' }: { data: Record<string, unknown>[]; dataKey: string; label: string; height?: number; kind?: 'money' | 'count' }) {
   const { t } = useTranslation();
@@ -46,7 +49,7 @@ export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' 
         </defs>
         <CartesianGrid vertical={false} stroke="var(--color-border)" />
         <XAxis dataKey="key" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(k) => formatKey(String(k), months)} minTickGap={16} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
         <Tooltip content={<ChartTooltip labels={{ [dataKey]: label }} kind={{ [dataKey]: kind }} />} cursor={{ stroke: 'var(--color-text-muted)', strokeDasharray: '3 3' }} />
         <Area type="monotone" dataKey={dataKey} stroke="var(--color-brand)" strokeWidth={2} fill={`url(#fill-${dataKey})`} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-card)' }} />
       </AreaChart>
@@ -63,7 +66,7 @@ export function ColumnChart({ data, dataKey, label, height = 280, kind = 'money'
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap={2}>
         <CartesianGrid vertical={false} stroke="var(--color-border)" />
         <XAxis dataKey="key" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(k) => formatKey(String(k), months)} minTickGap={16} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
         <Tooltip content={<ChartTooltip labels={{ [dataKey]: label }} kind={{ [dataKey]: kind }} />} cursor={{ fill: 'var(--color-brand-soft)' }} />
         <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>

@@ -59,7 +59,9 @@
     "changePassword": "Сырсөздү алмаштыруу",
     "notifications": "Эскертүүлөр",
     "themeDark": "Караңгы режим",
-    "themeLight": "Жарык режим"
+    "themeLight": "Жарык режим",
+    "collapseMenu": "Менюну жыйноо",
+    "expandMenu": "Менюну ачуу"
   },
   "landing": {
     "navFlow": "Кантип иштейт",

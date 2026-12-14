@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, Moon, Sun, UserPlus } from 'lucide-react';
+import { BookOpen, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Logo, Sidebar } from '../ui/Sidebar';
 import { ClientCardProvider, useClientCard } from '../../hooks/useClientCard';
@@ -13,12 +13,19 @@ import './layout.css';
 
 export function AppLayout() {
   const [open, setOpen] = useState(false);
+  // Компьютерде менюну белгилер гана калган ичке тилкеге жыйнап коюуга болот; тандоо эсте калат
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed');
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      localStorage.setItem('sidebar', c ? 'open' : 'collapsed');
+      return !c;
+    });
   return (
     <ClientCardProvider>
-      <div className="app-shell">
-        <Sidebar open={open} onClose={() => setOpen(false)} />
+      <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
+        <Sidebar open={open} collapsed={collapsed} onClose={() => setOpen(false)} />
         <div className="app-main">
-          <Topbar onMenu={() => setOpen(true)} />
+          <Topbar onMenu={() => setOpen(true)} collapsed={collapsed} onCollapse={toggleCollapsed} />
           <main className="app-content">
             <Outlet />
           </main>
@@ -29,7 +36,7 @@ export function AppLayout() {
 }
 
 /** Ар бир барактын үстүндөгү тилке: эскертүүлөр жана «Жаңы кардар» баскычы ар дайым колдун астында */
-function Topbar({ onMenu }: { onMenu: () => void }) {
+function Topbar({ onMenu, collapsed, onCollapse }: { onMenu: () => void; collapsed: boolean; onCollapse: () => void }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { can } = usePermissions();
@@ -43,6 +50,15 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
     <header className="app-topbar">
       <button className="btn btn-ghost btn-icon topbar-menu" onClick={onMenu} aria-label={t('nav.menu')}>
         <Menu size={22} />
+      </button>
+      <button
+        className="btn btn-ghost btn-icon topbar-collapse"
+        onClick={onCollapse}
+        title={t(collapsed ? 'nav.expandMenu' : 'nav.collapseMenu')}
+        aria-label={t(collapsed ? 'nav.expandMenu' : 'nav.collapseMenu')}
+        aria-expanded={!collapsed}
+      >
+        {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </button>
       <div className="topbar-logo">
         <Logo compact />
