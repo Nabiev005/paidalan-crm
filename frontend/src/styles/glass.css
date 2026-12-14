@@ -1,0 +1,135 @@
+/*
+ * "Айнек" стили: жарым тунук карталар, артында бренддин көк жарыгы.
+ * Түстөр логотиптегидей көк-ак. Модалдар жана талаалар окулушу үчүн тунук эмес бойдон калат.
+ * Бул файлды main.tsx'тен алып салсаңыз, мурунку жөнөкөй дизайн кайтып келет.
+ */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(81, 112, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 30px rgba(54, 78, 190, 0.08);
+  --glass-blur: saturate(1.6) blur(18px);
+  --glow-1: rgba(81, 112, 255, 0.3);
+  --glow-2: rgba(56, 160, 255, 0.22);
+  --glow-3: rgba(120, 100, 255, 0.16);
+  --brand-gradient: linear-gradient(135deg, #6d88ff 0%, #5170ff 55%, #4560f0 100%);
+  --brand-glow: 0 6px 18px rgba(81, 112, 255, 0.32);
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --color-page: #0a0f24;
+    --glass-bg: rgba(255, 255, 255, 0.045);
+    --glass-bg-strong: rgba(20, 27, 58, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+    --glow-1: rgba(81, 112, 255, 0.26);
+    --glow-2: rgba(56, 140, 255, 0.12);
+    --glow-3: rgba(124, 92, 255, 0.16);
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-surface-sunken: rgba(255, 255, 255, 0.025);
+    --color-row-hover: rgba(255, 255, 255, 0.04);
+    --color-neutral-bg: rgba(255, 255, 255, 0.04);
+    --brand-glow: 0 6px 22px rgba(81, 112, 255, 0.45);
+  }
+}
+
+/* ---------- Фон: бренддин көк жарыгы ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 12% -5%, var(--glow-1), transparent 60%),
+    radial-gradient(800px 600px at 100% 30%, var(--glow-3), transparent 60%),
+    radial-gradient(900px 700px at 45% 110%, var(--glow-2), transparent 60%),
+    var(--color-page);
+}
+html {
+  background: var(--color-page);
+}
+body {
+  background: transparent;
+}
+
+/* ---------- Айнек беттер ---------- */
+:root .card,
+:root .sidebar,
+:root .app-topbar {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root .card {
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+:root .sidebar {
+  border-right-color: var(--glass-border);
+}
+:root .app-topbar {
+  border-bottom-color: var(--glass-border);
+}
+/* Модал жана капталдагы карта айнектин үстүндө тунук эмес */
+:root .modal.card,
+:root .drawer.card,
+:root .modal .card,
+:root .drawer .card {
+  background: var(--color-card);
+}
+
+/* Канбандын тилкелери: жеңил айнек, ичиндеги карталар тунук эмес */
+:root .board-col {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+
+/* ---------- Бренд градиенти (логотиптеги «TECHNO» белгиси сыяктуу) ---------- */
+:root .btn-primary {
+  background: var(--brand-gradient);
+  box-shadow: var(--brand-glow);
+}
+:root .btn-primary:hover:not(:disabled) {
+  background: var(--brand-gradient);
+  filter: brightness(1.08);
+}
+:root .nav-link.active {
+  background: var(--brand-gradient);
+  box-shadow: var(--brand-glow);
+}
+:root .nav-link:hover:not(.active) {
+  background: var(--color-brand-soft);
+}
+:root .chip.active,
+:root .tab.active,
+:root .segmented button.active {
+  background: var(--brand-gradient);
+  border-color: transparent;
+}
+
+/* Колдонуучу картасы жана тил которгуч менюнун ичинде да айнектей */
+:root .user-card,
+:root .lang-switch {
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--glass-border);
+}
+
+/* Кирүү барагы */
+:root .login-page {
+  background: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root .card,
+  :root .sidebar,
+  :root .app-topbar,
+  :root .board-col {
+    background: var(--color-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -5,6 +5,7 @@ import './i18n';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
+import './styles/glass.css';
 import App from './App';
 import { AuthProvider } from './hooks/useAuth';
 import { ToastProvider } from './hooks/useToast';
