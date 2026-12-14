@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,6 +18,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { setLanguage } from '../../i18n';
 import { Logo } from '../../components/ui/Sidebar';
+import { HeroDemo } from './HeroDemo';
 import './LandingPage.css';
 
 /** Воронканын этаптары (seed'деги демейки этаптар менен бирдей түстөр) */
@@ -29,70 +29,6 @@ const STAGES = [
   { key: 'stage4', color: '#F59E0B', cards: ['Бакыт Ж.'] },
   { key: 'stage5', color: '#1F7A4D', cards: ['Асель Т.'] },
 ] as const;
-
-/** Мышканы ээрчип, 3D тактаны бир аз буруп турат (reduced-motion күйүк болсо — жок) */
-function useTilt<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let frame = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const x = e.clientX / window.innerWidth - 0.5;
-        const y = e.clientY / window.innerHeight - 0.5;
-        el.style.setProperty('--tilt-z', `${x * 10}deg`);
-        el.style.setProperty('--tilt-x', `${y * -8}deg`);
-      });
-    };
-    window.addEventListener('pointermove', onMove);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', onMove);
-    };
-  }, []);
-  return ref;
-}
-
-function Board3D() {
-  const { t } = useTranslation();
-  const tiltRef = useTilt<HTMLDivElement>();
-  return (
-    <div className="lp-scene" ref={tiltRef} role="img" aria-label={t('landing.boardHint')}>
-      <div className="lp-board">
-        <div className="lp-floor" />
-        {STAGES.map((s, i) => (
-          <div key={s.key} className={`lp-col ${i === STAGES.length - 1 ? 'won' : ''}`} style={{ '--c': s.color, '--i': i } as React.CSSProperties}>
-            <div className="lp-slab lp-slab-3" />
-            <div className="lp-slab lp-slab-2" />
-            <div className="lp-slab lp-slab-1">
-              <div className="lp-col-head">
-                <span className="lp-dot" />
-                <span className="lp-col-name">{t(`landing.${s.key}`)}</span>
-              </div>
-              {s.cards.map((name, k) => (
-                <div key={name} className="lp-card" style={{ '--k': k } as React.CSSProperties}>
-                  <span>{name}</span>
-                  <i />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        {/* Воронка боюнча жылып бара жаткан кардар */}
-        <div className="lp-traveler">
-          <div className="lp-traveler-card">
-            <strong>Азамат Т.</strong>
-            <span>MacBook Air M2</span>
-            <span className="lp-src">Instagram</span>
-          </div>
-          <div className="lp-sale">+64 900 сом</div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function StepMock({ step }: { step: number }) {
   const { t } = useTranslation();
@@ -238,7 +174,7 @@ export default function LandingPage() {
             </a>
           </div>
         </div>
-        <Board3D />
+        <HeroDemo />
       </section>
 
       <section className="lp-section" id="flow">
