@@ -734,7 +734,9 @@
     "roleChangeHint": "Ролу же сырсөзү өзгөрсө, колдонуучу системага кайра кириши керек болот",
     "googleEmail": "Google email",
     "googleEmailHint": "Ушул Gmail менен «Google менен кирүү» баскычы аркылуу кирет",
-    "passwordOptionalHint": "Милдеттүү эмес: Google менен кирсе, сырсөз керек эмес"
+    "passwordOptionalHint": "Милдеттүү эмес: Google менен кирсе, сырсөз керек эмес",
+    "owner": "Башкы админ",
+    "ownerHint": "Башкы админдин аккаунтун өзү гана өзгөртө алат"
   },
   "months": [
     "Янв",

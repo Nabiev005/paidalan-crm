@@ -13,6 +13,10 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Түбөлүк сактоо үчүн жабык репозиторий (мис. Nabiev005/paidalan-backups) жана ага жазуу токени
+      BACKUP_REPO: ${{ secrets.BACKUP_REPO }}
+      BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,10 +36,34 @@ jobs:
           BACKUP_DIR: backups
         run: bash backend/scripts/backup-db.sh
 
-      # Шифрленген файл GitHub артефакты катары 14 күн сакталат
+      # Шифрленген файл GitHub артефакты катары 30 күн сакталат
       - uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
           path: backups/*.sql.gz.gpg
-          retention-days: 14
+          retention-days: 30
           if-no-files-found: error
+
+      # Түбөлүк сактоо: шифрленген файл жабык репозиторийге коммит болот (жыл/ай папкаларына)
+      - name: Жабык репозиторийге түбөлүк сактоо
+        if: env.BACKUP_REPO != '' && env.BACKUP_REPO_TOKEN != ''
+        run: |
+          set -euo pipefail
+          # Репозиторий чындап жабык экенин текшеребиз: ачык болсо, эч нерсе жазылбайт
+          PRIVATE=$(curl -fsS -H "Authorization: Bearer $BACKUP_REPO_TOKEN" "https://api.github.com/repos/$BACKUP_REPO" | jq -r '.private')
+          if [ "$PRIVATE" != "true" ]; then
+            echo "::error::$BACKUP_REPO жабык (private) эмес же токен ага кире албайт. Бэкап жазылган жок."
+            exit 1
+          fi
+          git clone --quiet "https://x-access-token:${BACKUP_REPO_TOKEN}@github.com/${BACKUP_REPO}.git" store
+          cd store
+          git checkout -q -B main
+          DIR="$(date -u +%Y)/$(date -u +%m)"
+          mkdir -p "$DIR"
+          cp ../backups/*.sql.gz.gpg "$DIR/"
+          git config user.name "paidalan-backup"
+          git config user.email "paidalan-backup@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Бэкап $(date -u +%Y-%m-%d)"
+          git push -q origin main
+          echo "Сакталды: $BACKUP_REPO/$DIR"

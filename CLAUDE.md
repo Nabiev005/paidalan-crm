@@ -80,6 +80,7 @@ cd backend && npm run disable-demo
   - `ADMIN_EMAILS=kgtube004@gmail.com`.
 
   Даректерде `channel_binding=require` болбошу керек. Сырсөздөр Vercel'де гана сакталат: аларды бул файлга, коддун ичине же коммиттерге жазбаңыз.
+- Башкы админ (`User.isOwner`, эң биринчи админ): аны өзүнөн башка эч ким өзгөртө албайт (`user.ownerProtected`). `db:seed` жергиликтүү базада гана иштейт (`SEED_FORCE=1` болбосо). Түнкү шифрленген бэкап `.github/workflows/db-backup.yml` аркылуу алынат, ал үчүн GitHub'да `BACKUP_DATABASE_URL` жана `BACKUP_PASSPHRASE` сырлары коюлушу керек. `BACKUP_REPO` жана `BACKUP_REPO_TOKEN` сырлары коюлса, ар бир бэкап жабык репозиторийге коммит болуп, түбөлүк сакталат.
 - Продакшн базада демо маалымат жок. Биринчи админ (`admin`) 2026-12-13'тө `create-admin` скрипти менен түзүлгөн.
 - Бул компьютерде GitHub'га кирүү жөндөлгөн эмес: HTTPS кирүү маалыматы жок, SSH ачкыч жок, `gh` жок. Ошондуктан `git push` буйругун колдонуучу өзү иштетет.
 - Домен: https://paidalan.com (Vercel аркылуу). Google Search Console үчүн `index.html`'де `google-site-verification` мета-теги, `public/robots.txt` жана `public/sitemap.xml` бар.

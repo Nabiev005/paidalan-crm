@@ -83,8 +83,17 @@ const TASK_TITLES: Record<string, string[]> = {
 };
 
 async function main() {
-  if (process.env.NODE_ENV === 'production' && process.env.SEED_FORCE !== '1') {
-    throw new Error('Production базасында seed иштетилбейт (SEED_FORCE=1 коюңуз, эгер чын эле керек болсо)');
+  // Seed базадагынын баарын өчүрөт: жергиликтүү базадан башкасында (Neon ж.б.) иштебейт
+  const host = (() => {
+    try {
+      return new URL(process.env.DATABASE_URL ?? '').hostname;
+    } catch {
+      return '';
+    }
+  })();
+  const local = ['localhost', '127.0.0.1', '::1'].includes(host);
+  if ((process.env.NODE_ENV === 'production' || !local) && process.env.SEED_FORCE !== '1') {
+    throw new Error(`Seed жергиликтүү базада гана иштейт (азыркы база: ${host || 'белгисиз'}). Чын эле керек болсо, SEED_FORCE=1 коюңуз`);
   }
   const t0 = Date.now();
   console.log('Эски маалымат өчүрүлүүдө...');

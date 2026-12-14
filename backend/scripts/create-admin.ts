@@ -71,6 +71,11 @@ async function main() {
     create: { username, name, role: 'ADMIN', passwordHash },
     update: { role: 'ADMIN', passwordHash, isActive: true, failedLoginCount: 0, lockedUntil: null, tokenVersion: { increment: 1 } },
   });
+  // Башкы админ жок болсо (жаңы база), ушул админ башкы болот
+  if ((await prisma.user.count({ where: { isOwner: true } })) === 0) {
+    await prisma.user.update({ where: { id: user.id }, data: { isOwner: true } });
+    console.log('Бул админ башкы админ (ээси) болуп белгиленди');
+  }
   await prisma.auditLog.create({ data: { action: 'script.createAdmin', entity: 'User', entityId: user.id, data: { username } } });
 
   console.log(`ADMIN даяр: ${username}`);

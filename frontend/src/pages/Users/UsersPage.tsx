@@ -232,6 +232,11 @@ function StatusBadges({ u }: { u: StaffUser }) {
         {u.isActive ? t('users.active') : t('users.blocked')}
       </Badge>
       {isLocked(u) && <Badge tone="danger">{t('users.locked')}</Badge>}
+      {u.isOwner && (
+        <Badge tone="info">
+          <Crown size={12} /> {t('users.owner')}
+        </Badge>
+      )}
       {u.isDemo && <Badge tone="warning">{t('users.demo')}</Badge>}
     </div>
   );
@@ -266,6 +271,8 @@ function UserDrawer({
   if (!user) return null;
   const s = user.stats;
   const canTransfer = s.openClients + s.openTasks > 0;
+  // Башкы админди өзүнөн башка эч ким өзгөртө албайт (сервер да текшерет)
+  const protectedOwner = user.isOwner && !isMe;
 
   const run = async (fn: () => Promise<unknown>, message: string) => {
     setBusy(true);
@@ -290,9 +297,13 @@ function UserDrawer({
       subtitle={`@${user.username}`}
       footer={
         <div className="row users-actions">
-          <button className="btn btn-secondary" onClick={() => onEdit(user)}>
-            <Pencil size={16} /> {t('common.edit')}
-          </button>
+          {protectedOwner ? (
+            <span className="small muted">{t('users.ownerHint')}</span>
+          ) : (
+            <button className="btn btn-secondary" onClick={() => onEdit(user)}>
+              <Pencil size={16} /> {t('common.edit')}
+            </button>
+          )}
           {canTransfer && (
             <button className="btn btn-secondary" onClick={() => setTransferOpen(true)}>
               <ArrowRightLeft size={16} /> {t('users.transfer')}
@@ -304,6 +315,7 @@ function UserDrawer({
             </button>
           )}
           {!isMe &&
+            !protectedOwner &&
             (user.isActive ? (
               <button className="btn btn-danger" onClick={() => setConfirmBlock(true)}>
                 <Ban size={16} /> {t('users.block')}

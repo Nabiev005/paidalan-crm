@@ -334,6 +334,7 @@ const userSelect = {
   phone: true,
   isActive: true,
   isDemo: true,
+  isOwner: true,
   lastLoginAt: true,
   lockedUntil: true,
   createdAt: true,
@@ -437,6 +438,16 @@ export async function updateUser(id: string, data: z.infer<typeof userUpdateSche
     update.lockedUntil = null;
   }
   return prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({ where: { id }, select: { role: true, isActive: true, isOwner: true } });
+    // Башкы админди (дүкөндүн ээсин) өзүнөн башка эч ким өзгөртө албайт: бөгөттөө, роль, сырсөз, логин
+    if (target?.isOwner && id !== actor.id) throw new AppError(403, 'user.ownerProtected');
+    // Системада жок дегенде бир иштеген админ калышы керек
+    if (data.isActive === false || (data.role && data.role !== 'ADMIN')) {
+      if (target?.role === 'ADMIN' && target.isActive) {
+        const others = await tx.user.count({ where: { role: 'ADMIN', isActive: true, id: { not: id } } });
+        if (others === 0) throw new AppError(400, 'user.lastAdmin');
+      }
+    }
     const u = await tx.user.update({ where: { id }, data: update, select: userSelect });
     await audit(tx, { userId: actor.id, action: 'user.update', entity: 'User', entityId: id, data: { ...rest, passwordChanged: !!password }, ip: actor.ip });
     return u;

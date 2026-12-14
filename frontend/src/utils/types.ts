@@ -332,6 +332,8 @@ export interface StaffUser {
   phone: string | null;
   isActive: boolean;
   isDemo: boolean;
+  /** Башкы админ (дүкөндүн ээси): аны өзүнөн башка эч ким өзгөртө албайт */
+  isOwner: boolean;
   lastLoginAt: string | null;
   lockedUntil: string | null;
   createdAt: string;
