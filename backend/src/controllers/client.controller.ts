@@ -10,6 +10,7 @@ import {
   clientCreateSchema,
   clientListSchema,
   clientUpdateSchema,
+  contactSchema,
   moveStageSchema,
   noteSchema,
   purchaseInputSchema,
@@ -50,6 +51,10 @@ export async function assign(req: Request, res: Response) {
 
 export async function note(req: Request, res: Response) {
   res.status(201).json(await service.addNote(idParam.parse(req.params).id, noteSchema.parse(req.body).text, actorOf(req)));
+}
+
+export async function contact(req: Request, res: Response) {
+  res.status(201).json(await service.addContact(idParam.parse(req.params).id, contactSchema.parse(req.body), actorOf(req)));
 }
 
 export async function remove(req: Request, res: Response) {

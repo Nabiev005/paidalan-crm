@@ -77,14 +77,14 @@ export const reportPageSchema = z.object({
 
 // ───────────── Меню ─────────────
 
-export const BUILTIN_PAGES = ['dashboard', 'clients', 'purchased', 'tasks', 'reports', 'users', 'settings'] as const;
+export const BUILTIN_PAGES = ['dashboard', 'clients', 'base', 'purchased', 'cash', 'tasks', 'summary', 'reports', 'users', 'settings'] as const;
 /** Бул беттерди админден жашырууга болбойт — болбосо системаны кайра жөндөй албай калат */
 export const LOCKED_PAGES = ['users', 'settings'];
 
 const ROLES = ['ADMIN', 'SELLER', 'REGISTRAR'] as const;
 
 export const menuItemSchema = z.object({
-  key: z.string().regex(/^(dashboard|clients|purchased|tasks|reports|users|settings|pipeline:[A-Za-z0-9_-]+|report:[A-Za-z0-9_-]+)$/, { message: 'v.invalid' }),
+  key: z.string().regex(/^(dashboard|clients|base|purchased|cash|tasks|summary|reports|users|settings|pipeline:[A-Za-z0-9_-]+|report:[A-Za-z0-9_-]+)$/, { message: 'v.invalid' }),
   label: z.string().trim().max(40).nullable().optional(),
   hidden: z.boolean().default(false),
   roles: z.array(z.enum(ROLES)).max(3),

@@ -2,6 +2,13 @@ import { api } from './api';
 import type {
   AnalyticsData,
   AuditEntry,
+  BaseList,
+  CashMovement,
+  ContactOutcome,
+  JournalItem,
+  Shift,
+  ShiftRow,
+  SummaryData,
   Board,
   ClientDetail,
   ClientList,
@@ -86,8 +93,24 @@ export const clientsApi = {
   move: (id: string, body: { stageId: string; lostReason?: string | null; purchase?: PurchaseBody }) => post<ClientListItem>(`/clients/${id}/stage`, body),
   assign: (id: string, ownerId: string | null) => post<ClientListItem>(`/clients/${id}/assign`, { ownerId }),
   addNote: (id: string, text: string) => post(`/clients/${id}/notes`, { text }),
+  addContact: (id: string, body: { outcome: ContactOutcome; text?: string | null; followUp?: { title: string; dueAt: string } }) => post(`/clients/${id}/contacts`, body),
   addPurchase: (id: string, body: PurchaseBody) => post<Purchase>(`/clients/${id}/purchases`, body),
   checkPhone: (phone: string) => get<{ exists: boolean; name?: string; owner?: string | null }>('/clients/check-phone', { phone }),
+};
+
+export const baseApi = {
+  list: (p: Params) => get<BaseList>('/base', p),
+  journal: (p: Params) => get<Paged<JournalItem>>('/base/journal', p),
+};
+
+export const cashApi = {
+  current: () => get<{ shift: Shift | null; lastCash: number | null }>('/cash/current'),
+  shifts: (p: Params) => get<Paged<ShiftRow>>('/cash/shifts', p),
+  shift: (id: string) => get<Shift>(`/cash/shifts/${id}`),
+  open: (body: { openingCash: number; note?: string | null }) => post<Shift>('/cash/open', body),
+  close: (body: { countedCash: number; note?: string | null }) => post<Shift>('/cash/close', body),
+  addMovement: (body: { kind: 'INCOME' | 'EXPENSE'; amount: number; note: string }) => post<CashMovement>('/cash/movements', body),
+  removeMovement: (id: string) => del(`/cash/movements/${id}`),
 };
 
 export const purchasesApi = {
@@ -118,6 +141,7 @@ export const notificationsApi = {
 
 export const reportsApi = {
   dashboard: (p: RangeParams, f: ReportFilters = {}) => get<DashboardData>('/reports/dashboard', { ...p, ...f }),
+  summary: (p: RangeParams) => get<SummaryData>('/reports/summary', { ...p }),
   analytics: (p: RangeParams, f: ReportFilters = {}) => get<AnalyticsData>('/reports/analytics', { ...p, ...f }),
 };
 

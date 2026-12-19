@@ -1,0 +1,88 @@
+.oc-NONE { --oc: var(--color-text-muted); }
+.oc-NO_ANSWER { --oc: var(--chart-3); }
+.oc-CALL_LATER { --oc: var(--chart-6); }
+.oc-THINKING { --oc: var(--chart-4); }
+.oc-WILL_COME { --oc: var(--chart-1); }
+.oc-SOLD { --oc: var(--chart-2); }
+.oc-REFUSED { --oc: var(--chart-5); }
+
+.outcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--oc) 14%, transparent);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+.outcome-badge svg {
+  color: var(--oc);
+}
+
+/* Кардардын өз сөзү */
+.said {
+  display: block;
+  padding-left: 10px;
+  border-left: 2px solid var(--color-border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.timeline-item.type-contact .timeline-icon {
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
+  background: var(--color-brand-soft);
+}
+.timeline-client {
+  padding: 0;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  text-align: left;
+}
+.timeline-client:hover {
+  color: var(--color-brand-text);
+}
+
+/* Жыйынтыкты тандоо */
+.outcome-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.outcome-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.outcome-option svg {
+  flex-shrink: 0;
+  color: var(--oc);
+}
+.outcome-option:hover {
+  border-color: var(--oc);
+}
+.outcome-option.active {
+  border-color: var(--oc);
+  background: color-mix(in srgb, var(--oc) 14%, transparent);
+}
+@media (max-width: 520px) {
+  .outcome-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

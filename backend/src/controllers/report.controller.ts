@@ -29,6 +29,11 @@ export async function analytics(req: Request, res: Response) {
   res.json(await service.analytics(preset, range, filtersQuery.parse(req.query)));
 }
 
+export async function summary(req: Request, res: Response) {
+  const { preset, range } = parseRange(req);
+  res.json(await service.summary(preset, range));
+}
+
 const H = {
   ky: { sheet: 'Сатуучулар', name: 'Сатуучу', newClients: 'Жаңы кардарлар', won: 'Сатылды', lost: 'Баш тартты', conversion: 'Сатып алуу үлүшү, %', sales: 'Сатуулар', revenue: 'Түшүү (сом)', avg: 'Орточо сатуу (сом)', open: 'Иштеп жаткан', done: 'Аткарылган тапшырмалар', overdue: 'Мөөнөтү өткөн тапшырмалар' },
   ru: { sheet: 'Продавцы', name: 'Продавец', newClients: 'Новые клиенты', won: 'Продано', lost: 'Отказ', conversion: 'Конверсия, %', sales: 'Продажи', revenue: 'Выручка (сом)', avg: 'Средний чек (сом)', open: 'В работе', done: 'Выполненные задачи', overdue: 'Просроченные задачи' },

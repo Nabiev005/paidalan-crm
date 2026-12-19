@@ -46,6 +46,21 @@ enum ActivityType {
   TASK_CREATED
   TASK_DONE
   PURCHASE
+  CONTACT
+}
+
+/// Кардар менен сүйлөшүүнүн жыйынтыгы. «Сатылды» бул жерде жок: ал кадамдан (WON) алынат
+enum ContactOutcome {
+  NO_ANSWER
+  THINKING
+  CALL_LATER
+  WILL_COME
+  REFUSED
+}
+
+enum CashKind {
+  INCOME
+  EXPENSE
 }
 
 model User {
@@ -67,13 +82,16 @@ model User {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  ownedClients   Client[]   @relation("ClientOwner")
-  createdClients Client[]   @relation("ClientCreator")
+  ownedClients   Client[]       @relation("ClientOwner")
+  createdClients Client[]       @relation("ClientCreator")
   purchases      Purchase[]
-  assignedTasks  Task[]     @relation("TaskAssignee")
-  createdTasks   Task[]     @relation("TaskCreator")
+  assignedTasks  Task[]         @relation("TaskAssignee")
+  createdTasks   Task[]         @relation("TaskCreator")
   activities     Activity[]
   auditLogs      AuditLog[]
+  openedShifts   CashShift[]    @relation("ShiftOpener")
+  closedShifts   CashShift[]    @relation("ShiftCloser")
+  cashMovements  CashMovement[]
 }
 
 /// Дүкөндүн маалыматы (бир гана жазуу, id = 1)
@@ -175,29 +193,32 @@ model CustomField {
 }
 
 model Client {
-  id             String        @id @default(cuid())
+  id             String          @id @default(cuid())
   name           String
   phone          String
   phone2         String?
   sourceId       String?
-  source         LeadSource?   @relation(fields: [sourceId], references: [id])
+  source         LeadSource?     @relation(fields: [sourceId], references: [id])
   stageId        String
-  stage          PipelineStage @relation(fields: [stageId], references: [id])
+  stage          PipelineStage   @relation(fields: [stageId], references: [id])
   /// Жооптуу сатуучу
   ownerId        String?
-  owner          User?         @relation("ClientOwner", fields: [ownerId], references: [id])
+  owner          User?           @relation("ClientOwner", fields: [ownerId], references: [id])
   /// Каттаган кызматкер (көбүнчө регистратор)
   createdById    String
-  createdBy      User          @relation("ClientCreator", fields: [createdById], references: [id])
+  createdBy      User            @relation("ClientCreator", fields: [createdById], references: [id])
   /// Кошумча талаалардын маанилери: { [customFieldId]: value }
-  fields         Json          @default("{}")
+  fields         Json            @default("{}")
   note           String?
   lostReason     String?
-  stageChangedAt DateTime      @default(now())
+  stageChangedAt DateTime        @default(now())
   wonAt          DateTime?
+  /// Акыркы сүйлөшүүнүн жыйынтыгы (толук тарыхы Activity'де, type = CONTACT)
+  lastOutcome    ContactOutcome?
+  lastContactAt  DateTime?
   deletedAt      DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   purchases  Purchase[]
   tasks      Task[]
@@ -209,25 +230,70 @@ model Client {
   @@index([createdById])
   @@index([createdAt])
   @@index([deletedAt])
+  @@index([lastOutcome])
 }
 
 /// Кардар сатып алган ноутбук
 model Purchase {
-  id            String   @id @default(cuid())
+  id            String     @id @default(cuid())
   clientId      String
-  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client        Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
   sellerId      String
-  seller        User     @relation(fields: [sellerId], references: [id])
+  seller        User       @relation(fields: [sellerId], references: [id])
   product       String
   amount        Int
   paymentMethod String?
   note          String?
-  purchasedAt   DateTime @default(now())
-  createdAt     DateTime @default(now())
+  purchasedAt   DateTime   @default(now())
+  createdAt     DateTime   @default(now())
+  /// Сатуу жазылганда ачык турган касса нөөмөтү
+  shiftId       String?
+  shift         CashShift? @relation(fields: [shiftId], references: [id])
 
   @@index([purchasedAt])
   @@index([sellerId])
   @@index([clientId])
+  @@index([shiftId])
+}
+
+/// Касса нөөмөтү. Бир убакта бир гана ачык нөөмөт болот (базада жарым-жартылай уникалдуу индекс бар)
+model CashShift {
+  id           String    @id @default(cuid())
+  number       Int       @unique @default(autoincrement())
+  openedAt     DateTime  @default(now())
+  openedById   String
+  openedBy     User      @relation("ShiftOpener", fields: [openedById], references: [id])
+  openingCash  Int
+  openNote     String?
+  closedAt     DateTime?
+  closedById   String?
+  closedBy     User?     @relation("ShiftCloser", fields: [closedById], references: [id])
+  /// Жабылган учурдагы эсеп (кийин эч нерсе өзгөртпөйт)
+  expectedCash Int?
+  countedCash  Int?
+  totals       Json?
+  closeNote    String?
+
+  purchases Purchase[]
+  movements CashMovement[]
+
+  @@index([openedAt])
+}
+
+/// Кассага салынган же кассадан алынган накталай акча (сатуудан тышкары)
+model CashMovement {
+  id        String    @id @default(cuid())
+  shiftId   String
+  shift     CashShift @relation(fields: [shiftId], references: [id])
+  kind      CashKind
+  amount    Int
+  note      String
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([shiftId])
 }
 
 model Task {
@@ -253,17 +319,20 @@ model Task {
 
 /// Кардардын тарыхы (timeline): каттоо, этап өзгөрүшү, эскертмелер, задачалар, сатуулар
 model Activity {
-  id        String       @id @default(cuid())
+  id        String          @id @default(cuid())
   clientId  String
-  client    Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client    Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
   userId    String?
-  user      User?        @relation(fields: [userId], references: [id])
+  user      User?           @relation(fields: [userId], references: [id])
   type      ActivityType
   text      String?
   data      Json?
-  createdAt DateTime     @default(now())
+  /// CONTACT түрү үчүн гана
+  outcome   ContactOutcome?
+  createdAt DateTime        @default(now())
 
   @@index([clientId, createdAt])
+  @@index([type, createdAt])
 }
 
 model AuditLog {

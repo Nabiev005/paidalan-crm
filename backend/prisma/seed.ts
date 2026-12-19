@@ -100,6 +100,8 @@ async function main() {
   await prisma.activity.deleteMany();
   await prisma.task.deleteMany();
   await prisma.purchase.deleteMany();
+  await prisma.cashMovement.deleteMany();
+  await prisma.cashShift.deleteMany();
   await prisma.client.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.customField.deleteMany();
@@ -317,6 +319,23 @@ async function main() {
         act(client.id, owner.id, 'TASK_CREATED', stageChangedAt, tasks[tasks.length - 1].title, { dueAt: dueAt.toISOString() });
       }
     }
+  }
+
+  // База: ар бир кардар менен сүйлөшүүнүн жыйынтыгы
+  console.log('Сүйлөшүүлөр...');
+  const SAID: Record<string, string[]> = {
+    NO_ANSWER: ['', 'Эки жолу чалдым, көтөрбөдү', 'Телефону өчүк'],
+    THINKING: ['Аялы менен кеңешип көрөт', 'Башка дүкөндөр менен салыштырып жатат', 'Баасы бир аз кымбат экен деди'],
+    CALL_LATER: ['Айлык алганда чал деди', 'Азыр жумушта, кечинде чалуу керек'],
+    WILL_COME: ['Ишембиде келип көрөм деди', 'Эртең түштөн кийин келет'],
+  };
+  const open = await prisma.client.findMany({ where: { stage: { kind: 'OPEN' }, ownerId: { not: null } }, select: { id: true, ownerId: true, createdAt: true } });
+  for (const c of open) {
+    if (rand() < 0.2) continue;
+    const outcome = weighted([['NO_ANSWER', 25], ['THINKING', 35], ['CALL_LATER', 20], ['WILL_COME', 20]] as const);
+    const at = new Date(c.createdAt.getTime() + rand() * (NOW.getTime() - c.createdAt.getTime()));
+    activities.push({ clientId: c.id, userId: c.ownerId, type: 'CONTACT', outcome, text: pick(SAID[outcome]) || null, createdAt: at });
+    await prisma.client.update({ where: { id: c.id }, data: { lastOutcome: outcome, lastContactAt: at } });
   }
 
   await prisma.purchase.createMany({ data: purchases });

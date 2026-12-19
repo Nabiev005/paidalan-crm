@@ -7,8 +7,8 @@ const AXIS = { fontSize: 12, fill: 'var(--color-text-secondary)' };
 /** Огдогу кыскартылган сом: 1 250 000 → 1,3 млн */
 export function shortSom(tyiyn: number): string {
   const som = tyiyn / 100;
-  if (Math.abs(som) >= 1_000_000) return `${(som / 1_000_000).toFixed(1).replace('.', ',')} млн`;
-  if (Math.abs(som) >= 1000) return `${Math.round(som / 1000)} мин`;
+  if (Math.abs(som) >= 1_000_000) return `${(som / 1_000_000).toFixed(1).replace('.', ',')}\u00a0млн`;
+  if (Math.abs(som) >= 1000) return `${Math.round(som / 1000)}\u00a0мин`;
   return String(Math.round(som));
 }
 
@@ -31,8 +31,15 @@ function ChartTooltip({ active, payload, label, labels, kind }: TooltipProps<num
   );
 }
 
+/** Огдун бөлүктөрү бирдей болсун: 318 миң → 400 миң */
+export function roundUp(max: number): number {
+  const step = 10 ** Math.floor(Math.log10(max));
+  const factor = [1, 2, 4, 8, 10].find((f) => f * step >= max) ?? 10;
+  return factor * step;
+}
+
 /** Маалымат жок же аз болсо да ок кайталанган сандарсыз чыксын (0, 0, 0 же 1, 1 эмес) */
-const yDomain = (kind: 'money' | 'count') => [0, (max: number) => Math.max(max, kind === 'money' ? 100_000_00 : 4)] as [number, (m: number) => number];
+const yDomain = (kind: 'money' | 'count') => [0, (max: number) => roundUp(Math.max(max, kind === 'money' ? 100_000_00 : 4))] as [number, (m: number) => number];
 
 /** Убакыт боюнча бир көрсөткүч (киреше) — аянттуу сызык */
 export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' }: { data: Record<string, unknown>[]; dataKey: string; label: string; height?: number; kind?: 'money' | 'count' }) {
@@ -56,6 +63,7 @@ export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' 
     </ResponsiveContainer>
   );
 }
+
 
 /** Мезгилдер боюнча тилкелер (бир серия) */
 export function ColumnChart({ data, dataKey, label, height = 280, kind = 'money', color = 'var(--color-brand)' }: { data: Record<string, unknown>[]; dataKey: string; label: string; height?: number; kind?: 'money' | 'count'; color?: string }) {

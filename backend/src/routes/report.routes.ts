@@ -7,4 +7,5 @@ const r = Router();
 r.get('/dashboard', p('dashboard.view'), h(c.dashboard));
 r.get('/analytics', p('reports.view'), h(c.analytics));
 r.get('/analytics/export', p('reports.view'), h(c.exportSellers));
+r.get('/summary', p('reports.view'), h(c.summary));
 export default r;

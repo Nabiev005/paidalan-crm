@@ -16,5 +16,7 @@ r.post('/:id/stage', p('pipeline.move'), h(c.move));
 // Сатуучу бекитилбеген кардарды өзүнө ала алат — текшерүү сервисте
 r.post('/:id/assign', p('clients.assign', 'pipeline.move'), h(c.assign));
 r.post('/:id/notes', p('clients.edit'), h(c.note));
+// Сүйлөшүүнүн жыйынтыгы: көтөрбөдү, ойлонот, келет...
+r.post('/:id/contacts', p('pipeline.move'), h(c.contact));
 r.post('/:id/purchases', p('purchases.manage'), h(c.addPurchase));
 export default r;

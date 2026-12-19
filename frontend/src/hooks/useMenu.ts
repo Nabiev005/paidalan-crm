@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, Columns3, FileBarChart, LayoutDashboard, ListChecks, Settings, ShoppingBag, UserCog, Users, type LucideIcon } from 'lucide-react';
+import { Banknote, BarChart3, BookUser, Columns3, FileText, FileBarChart, LayoutDashboard, ListChecks, Settings, ShoppingBag, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { useAuth } from './useAuth';
 import { useReference } from './useReference';
 import type { MenuItemConfig, Permission, Role } from '../utils/types';
@@ -37,6 +37,8 @@ const PERM_ROLES: Partial<Record<Permission, Role[]>> = {
   'clients.view': ['ADMIN', 'SELLER', 'REGISTRAR'],
   'purchases.view': ['ADMIN', 'SELLER'],
   'tasks.view': ['ADMIN', 'SELLER'],
+  'base.view': ['ADMIN', 'SELLER'],
+  'cash.manage': ['ADMIN', 'SELLER'],
   'reports.view': ['ADMIN'],
   'users.manage': ['ADMIN'],
   'settings.manage': ['ADMIN'],
@@ -45,8 +47,11 @@ const PERM_ROLES: Partial<Record<Permission, Role[]>> = {
 const BUILTIN: { key: string; path: string; icon: LucideIcon; perm: Permission }[] = [
   { key: 'dashboard', path: '/', icon: LayoutDashboard, perm: 'dashboard.view' },
   { key: 'clients', path: '/clients', icon: Users, perm: 'clients.view' },
+  { key: 'base', path: '/base', icon: BookUser, perm: 'base.view' },
   { key: 'purchased', path: '/purchased', icon: ShoppingBag, perm: 'purchases.view' },
+  { key: 'cash', path: '/cash', icon: Banknote, perm: 'cash.manage' },
   { key: 'tasks', path: '/tasks', icon: ListChecks, perm: 'tasks.view' },
+  { key: 'summary', path: '/summary', icon: FileText, perm: 'reports.view' },
   { key: 'reports', path: '/reports', icon: BarChart3, perm: 'reports.view' },
   { key: 'users', path: '/users', icon: UserCog, perm: 'users.manage' },
   { key: 'settings', path: '/settings', icon: Settings, perm: 'settings.manage' },

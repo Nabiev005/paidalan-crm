@@ -11,6 +11,7 @@ import {
   type DateRange,
   type RangePreset,
 } from '../utils/dateRange';
+import { isCash } from '../utils/payment';
 import { bucketize, changePercent, conversion } from '../utils/stats';
 
 export type Granularity = 'hour' | 'day' | 'month';
@@ -267,5 +268,70 @@ export async function analytics(preset: RangePreset, range: DateRange, filters: 
     registrars,
     lostReasons: [...reasons.entries()].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count).slice(0, 8),
     topProducts: topProducts(data.purchases, 10),
+  };
+}
+
+// ───────────── Эсеп (бир барактык, басып чыгарууга ылайыктуу) ─────────────
+
+/** Тандалган мезгилдин толук эсеби: акча, база, касса жана кызматкерлер */
+export async function summary(preset: RangePreset, range: DateRange) {
+  const base = await analytics(preset, range);
+  const prev = previousRange(range);
+  const [purchases, previous, contacts, contactsByUser, lost, shifts, movements] = await Promise.all([
+    prisma.purchase.findMany({ where: { client: { deletedAt: null }, purchasedAt: inRange(range) }, select: { amount: true, paymentMethod: true } }),
+    loadPeriod(prev, { client: {}, purchase: {}, task: {} }),
+    prisma.activity.groupBy({ by: ['outcome'], where: { type: 'CONTACT', createdAt: inRange(range), client: { deletedAt: null } }, _count: { _all: true } }),
+    prisma.activity.groupBy({ by: ['userId'], where: { type: 'CONTACT', createdAt: inRange(range), client: { deletedAt: null } }, _count: { _all: true } }),
+    prisma.client.count({ where: { deletedAt: null, stage: { kind: 'LOST' }, stageChangedAt: inRange(prev) } }),
+    prisma.cashShift.findMany({
+      where: { closedAt: inRange(range) },
+      orderBy: { closedAt: 'desc' },
+      select: { id: true, number: true, openedAt: true, closedAt: true, openingCash: true, expectedCash: true, countedCash: true, closeNote: true, openedBy: { select: { name: true } }, closedBy: { select: { name: true } } },
+    }),
+    prisma.cashMovement.groupBy({ by: ['kind'], where: { deletedAt: null, createdAt: inRange(range) }, _sum: { amount: true } }),
+  ]);
+
+  const payments = new Map<string, { method: string | null; cash: boolean; count: number; amount: number }>();
+  for (const p of purchases) {
+    const cash = isCash(p.paymentMethod);
+    // «Накталай» жана «Наличные» бир эле төлөм түрү
+    const key = cash ? 'cash' : (p.paymentMethod ?? '');
+    const row = payments.get(key) ?? { method: p.paymentMethod, cash, count: 0, amount: 0 };
+    row.count += 1;
+    row.amount += p.amount;
+    payments.set(key, row);
+  }
+  const before = kpisOf(previous);
+  const userContacts = new Map(contactsByUser.map((c) => [c.userId, c._count._all]));
+  const moved = (kind: 'INCOME' | 'EXPENSE') => movements.find((m) => m.kind === kind)?._sum.amount ?? 0;
+
+  return {
+    range: { from: range.start, to: new Date(range.end.getTime() - 1) },
+    granularity: base.granularity,
+    money: {
+      revenue: base.summary.revenue,
+      sales: base.summary.sales,
+      // Эсепте тыйын көрсөтүлбөйт
+      average: Math.round(base.summary.averageCheck / 100) * 100,
+      revenueChange: changePercent(base.summary.revenue, before.revenue),
+      salesChange: changePercent(base.summary.sales, before.sales),
+      payments: [...payments.values()].sort((a, b) => b.amount - a.amount),
+    },
+    base: {
+      newClients: base.summary.newClients,
+      newClientsChange: changePercent(base.summary.newClients, before.newClients),
+      lost: base.summary.lost,
+      lostChange: changePercent(base.summary.lost, lost),
+      contacts: Object.fromEntries(contacts.map((c) => [c.outcome, c._count._all])) as Record<string, number>,
+      lostReasons: base.lostReasons,
+    },
+    cash: {
+      shifts: shifts.map((s) => ({ ...s, difference: (s.countedCash ?? 0) - (s.expectedCash ?? 0) })),
+      income: moved('INCOME'),
+      expense: moved('EXPENSE'),
+    },
+    sellers: base.sellers.map((s) => ({ id: s.id, name: s.name, contacts: userContacts.get(s.id) ?? 0, newClients: s.newClients, sales: s.sales, lost: s.lost, revenue: s.revenue })),
+    trend: base.trend,
+    topProducts: base.topProducts,
   };
 }

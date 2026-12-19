@@ -2,7 +2,10 @@ export type Role = 'ADMIN' | 'SELLER' | 'REGISTRAR';
 export type StageKind = 'OPEN' | 'WON' | 'LOST';
 export type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'MONEY' | 'SELECT' | 'DATE' | 'CHECKBOX';
 export type TaskIcon = 'phone' | 'message' | 'meeting' | 'mail' | 'other';
-export type ActivityType = 'CREATED' | 'UPDATED' | 'STAGE_CHANGED' | 'ASSIGNED' | 'NOTE' | 'TASK_CREATED' | 'TASK_DONE' | 'PURCHASE';
+export type ActivityType = 'CREATED' | 'UPDATED' | 'STAGE_CHANGED' | 'ASSIGNED' | 'NOTE' | 'TASK_CREATED' | 'TASK_DONE' | 'PURCHASE' | 'CONTACT';
+export type ContactOutcome = 'NO_ANSWER' | 'THINKING' | 'CALL_LATER' | 'WILL_COME' | 'REFUSED';
+/** Базадагы абал: акыркы сүйлөшүүнүн жыйынтыгы же жабык кадам */
+export type BaseStatus = ContactOutcome | 'NONE' | 'SOLD';
 export type RangePreset = 'today' | 'yesterday' | 'week' | 'month' | 'quarter' | 'year' | 'custom';
 
 export type Permission =
@@ -19,6 +22,8 @@ export type Permission =
   | 'purchases.manage'
   | 'tasks.view'
   | 'tasks.manage'
+  | 'base.view'
+  | 'cash.manage'
   | 'reports.view'
   | 'settings.manage'
   | 'users.manage'
@@ -185,6 +190,7 @@ export interface ClientListItem {
   lostReason: string | null;
   stageChangedAt: string;
   wonAt: string | null;
+  lastOutcome: ContactOutcome | null;
   createdAt: string;
   nextTask: { id: string; title: string; dueAt: string } | null;
   purchaseCount: number;
@@ -242,6 +248,7 @@ export interface Activity {
   id: string;
   type: ActivityType;
   text: string | null;
+  outcome?: ContactOutcome | null;
   data: Record<string, unknown> | null;
   createdAt: string;
   user: Ref | null;
@@ -383,4 +390,87 @@ export interface NotificationItem {
 export interface NotificationList {
   items: NotificationItem[];
   counts: { overdue: number; today: number };
+}
+
+// ───────────── База ─────────────
+
+export interface BaseClient {
+  id: string;
+  name: string;
+  phone: string;
+  status: BaseStatus;
+  stage: Pick<Stage, 'id' | 'name' | 'color' | 'kind' | 'pipelineId'>;
+  source: Pick<Source, 'id' | 'name' | 'color'> | null;
+  owner: Ref | null;
+  note: string | null;
+  lostReason: string | null;
+  createdAt: string;
+  contactCount: number;
+  lastContact: { text: string | null; outcome: ContactOutcome; createdAt: string; user: Ref | null } | null;
+  lastPurchase: { product: string; amount: number; purchasedAt: string } | null;
+  purchaseTotal: number;
+}
+
+export interface BaseList extends Paged<BaseClient> {
+  counts: Record<BaseStatus, number>;
+}
+
+export interface JournalItem extends Activity {
+  client: { id: string; name: string; phone: string };
+}
+
+// ───────────── Касса ─────────────
+
+export interface ShiftTotals {
+  sales: number;
+  salesAmount: number;
+  cashSales: number;
+  nonCashSales: number;
+  unknownSales: number;
+  income: number;
+  expense: number;
+  expected: number;
+}
+
+export interface ShiftRow {
+  id: string;
+  number: number;
+  openedAt: string;
+  openedBy: Ref;
+  openingCash: number;
+  openNote: string | null;
+  closedAt: string | null;
+  closedBy: Ref | null;
+  expectedCash: number | null;
+  countedCash: number | null;
+  closeNote: string | null;
+  difference: number | null;
+}
+
+export interface CashMovement {
+  id: string;
+  kind: 'INCOME' | 'EXPENSE';
+  amount: number;
+  note: string;
+  createdAt: string;
+  user: Ref;
+}
+
+export interface Shift extends ShiftRow {
+  totals: ShiftTotals;
+  movements: CashMovement[];
+  purchases: { id: string; product: string; amount: number; paymentMethod: string | null; isCash: boolean; createdAt: string; seller: Ref; client: Ref }[];
+}
+
+// ───────────── Эсеп ─────────────
+
+export interface SummaryData {
+  range: { from: string; to: string };
+  granularity: Granularity;
+  money: { revenue: number; sales: number; average: number; revenueChange: number | null; salesChange: number | null; payments: { method: string | null; cash: boolean; count: number; amount: number }[] };
+  base: { newClients: number; newClientsChange: number | null; lost: number; lostChange: number | null; contacts: Partial<Record<ContactOutcome, number>>; lostReasons: { reason: string; count: number }[] };
+  cash: { shifts: (Omit<ShiftRow, 'openedBy' | 'closedBy' | 'openNote' | 'difference'> & { openedBy: { name: string }; closedBy: { name: string } | null; difference: number })[]; income: number; expense: number };
+  sellers: { id: string; name: string; contacts: number; newClients: number; sales: number; lost: number; revenue: number }[];
+  trend: TrendPoint[];
+  topProducts: { product: string; count: number; revenue: number }[];
 }

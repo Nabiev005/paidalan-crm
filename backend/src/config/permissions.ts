@@ -14,6 +14,8 @@ export const PERMISSIONS = [
   'purchases.manage',
   'tasks.view',
   'tasks.manage',
+  'base.view', // база: ар бир кардар менен эмне болгону
+  'cash.manage', // касса нөөмөтүн ачуу, жабуу, кирим-чыгым
   'reports.view', // сатуучулар боюнча талдоо
   'settings.manage', // этаптар, булактар, талаалар, тапшырма түрлөрү, дүкөн
   'users.manage',
@@ -33,6 +35,8 @@ const SELLER: Permission[] = [
   'purchases.manage',
   'tasks.view',
   'tasks.manage',
+  'base.view',
+  'cash.manage',
 ];
 
 /** Регистратор кардарды каттайт гана жана өзү каттагандарды көрөт */

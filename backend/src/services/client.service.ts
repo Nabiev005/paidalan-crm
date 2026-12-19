@@ -8,12 +8,14 @@ import { canSeeClient, clientScope, hasPermission, type ClientScope } from '../c
 import { mergeFieldValues, type FieldDef } from '../utils/customFields';
 import { addDays, parseLocalDate, resolveRange, startOfLocalDay } from '../utils/dateRange';
 import { pickLeastLoaded } from '../utils/stats';
+import { linkToOpenShift } from './cash.service';
 import { getSettings } from './settings.service';
 import type {
   boardSchema,
   clientCreateSchema,
   clientListSchema,
   clientUpdateSchema,
+  contactSchema,
   moveStageSchema,
   purchaseInputSchema,
 } from '../validators/client.validator';
@@ -32,7 +34,7 @@ export function scopeWhere(scope: ClientScope): Prisma.ClientWhereInput {
 }
 
 /** Аты же телефон боюнча издөө (телефондо боштук, + белгилери эске алынбайт) */
-function searchWhere(q?: string): Prisma.ClientWhereInput {
+export function searchWhere(q?: string): Prisma.ClientWhereInput {
   if (!q) return {};
   const digits = q.replace(/\D/g, '');
   const or: Prisma.ClientWhereInput[] = [{ name: { contains: q, mode: 'insensitive' } }];
@@ -325,7 +327,7 @@ export async function updateClient(id: string, data: z.infer<typeof clientUpdate
 async function insertPurchase(tx: Tx, clientId: string, sellerId: string, p: z.infer<typeof purchaseInputSchema>, actorId: string) {
   const purchasedAt = p.purchasedAt ? addDays(parseLocalDate(p.purchasedAt), 0) : new Date();
   const purchase = await tx.purchase.create({
-    data: { clientId, sellerId, product: p.product, amount: p.amount, paymentMethod: p.paymentMethod, note: p.note, purchasedAt },
+    data: { clientId, sellerId, product: p.product, amount: p.amount, paymentMethod: p.paymentMethod, note: p.note, purchasedAt, shiftId: await linkToOpenShift(tx, purchasedAt) },
   });
   await logActivity(tx, clientId, actorId, 'PURCHASE', p.product, { amount: p.amount, purchaseId: purchase.id });
   return purchase;
@@ -354,6 +356,8 @@ export async function moveStage(id: string, data: z.infer<typeof moveStageSchema
       update.lostReason = data.lostReason;
     } else {
       update.lostReason = null;
+      // Баш тарткан кардар кайра ишке алынды: эски «баш тартты» жыйынтыгы калбасын
+      if (current.lastOutcome === 'REFUSED') update.lastOutcome = 'CALL_LATER';
     }
 
     const client = await tx.client.update({ where: { id }, data: update, include: listInclude });
@@ -390,6 +394,44 @@ export async function addNote(id: string, text: string, actor: Actor) {
     assertCanWork(actor, current);
     return tx.activity.create({ data: { clientId: id, userId: actor.id, type: 'NOTE', text }, include: { user: { select: { id: true, name: true } } } });
   });
+}
+
+/**
+ * Кардар менен сүйлөшүүнү жазат: жыйынтыгы жана кардар эмне дегени.
+ * «Баш тартты» болсо, кардар ошол сатуу жолунун «Баш тартты» кадамына да өтөт.
+ */
+export async function addContact(id: string, data: z.infer<typeof contactSchema>, actor: Actor) {
+  return prisma.$transaction(async (tx) => {
+    const current = await getVisibleClient(tx, id, actor);
+    assertCanWork(actor, current);
+    if (data.outcome === 'REFUSED' && !data.text) throw new AppError(400, 'client.refuseTextRequired');
+
+    const now = new Date();
+    const update: Prisma.ClientUncheckedUpdateInput = { lastOutcome: data.outcome, lastContactAt: now };
+    if (actor.role === 'SELLER' && !current.ownerId) update.ownerId = actor.id;
+    const ownerId = (update.ownerId as string | undefined) ?? current.ownerId ?? actor.id;
+
+    const activity = await tx.activity.create({
+      data: { clientId: id, userId: actor.id, type: 'CONTACT', outcome: data.outcome, text: data.text, createdAt: now },
+      include: { user: { select: { id: true, name: true } } },
+    });
+
+    if (data.outcome === 'REFUSED' && current.stage.kind === 'OPEN') {
+      const lost = await tx.pipelineStage.findFirst({ where: { pipelineId: current.stage.pipelineId, kind: 'LOST', isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
+      if (!lost) throw new AppError(400, 'stage.lastLOST');
+      Object.assign(update, { stageId: lost.id, stageChangedAt: now, lostReason: data.text });
+      await logActivity(tx, id, actor.id, 'STAGE_CHANGED', null, { from: current.stage.name, to: lost.name, fromColor: current.stage.color, toColor: lost.color });
+    }
+    if (data.followUp && data.outcome !== 'REFUSED') {
+      const dueAt = new Date(data.followUp.dueAt);
+      const task = await tx.task.create({ data: { clientId: id, title: data.followUp.title, dueAt, assigneeId: ownerId, createdById: actor.id } });
+      await logActivity(tx, id, actor.id, 'TASK_CREATED', task.title, { taskId: task.id, dueAt: dueAt.toISOString() });
+    }
+
+    await tx.client.update({ where: { id }, data: update });
+    await audit(tx, { userId: actor.id, action: 'client.contact', entity: 'Client', entityId: id, data: { outcome: data.outcome, text: data.text }, ip: actor.ip });
+    return activity;
+  }, TX_OPTIONS);
 }
 
 export async function deleteClient(id: string, actor: Actor) {

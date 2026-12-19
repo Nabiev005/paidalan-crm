@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { id, isoDate, optionalText, pagination, phone, positiveMoney, rangeQuery, boolQuery } from './common';
+import { id, isoDate, isoDateTime, optionalText, pagination, phone, positiveMoney, rangeQuery, boolQuery } from './common';
 
 const name = z.string().trim().min(2).max(100);
 
@@ -63,6 +63,16 @@ export const moveStageSchema = z.object({
 export const assignSchema = z.object({ ownerId: id.nullable() });
 
 export const noteSchema = z.object({ text: z.string().trim().min(1).max(2000) });
+
+export const CONTACT_OUTCOMES = ['NO_ANSWER', 'THINKING', 'CALL_LATER', 'WILL_COME', 'REFUSED'] as const;
+
+export const contactSchema = z.object({
+  outcome: z.enum(CONTACT_OUTCOMES),
+  /** Кардар эмне деди */
+  text: optionalText(1000),
+  /** Кийинки байланышка тапшырма (милдеттүү эмес) */
+  followUp: z.object({ title: z.string().trim().min(2).max(200), dueAt: isoDateTime }).optional(),
+});
 
 export const purchaseListSchema = pagination.merge(rangeQuery.partial()).extend({
   q: z.string().trim().max(100).optional(),

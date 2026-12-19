@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Pencil,
   Phone,
+  PhoneCall,
   ShoppingBag,
   StickyNote,
   Trash2,
@@ -30,10 +31,12 @@ import { useReference } from '../../hooks/useReference';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
-import { daysSince, formatDate, formatDateTime, formatMoney, formatPhone, tint } from '../../utils/format';
+import { daysSince, formatDate, formatDateTime, formatMoney, formatPhone, formatTime, tint } from '../../utils/format';
 import { formatFieldValue } from './FieldInput';
 import { ClientFormModal } from './ClientFormModal';
 import { CompleteTaskModal, MoveStageModal, PurchaseModal, TaskFormModal } from './ClientModals';
+import { ContactModal } from './ContactModal';
+import { OutcomeBadge, statusOf } from './Outcome';
 import { TaskTypeIcon } from './TaskTypeIcon';
 import type { Activity, ClientDetail, Stage, Task } from '../../utils/types';
 import './client.css';
@@ -90,6 +93,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
   const [taskOpen, setTaskOpen] = useState<{ task?: Task } | null>(null);
   const [completeTask, setCompleteTask] = useState<Task | null>(null);
   const [purchaseOpen, setPurchaseOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [note, setNote] = useState('');
 
@@ -242,6 +246,11 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
 
       {/* Тез байланыш */}
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {canWork && (
+          <button className="btn btn-primary btn-sm" onClick={() => setContactOpen(true)}>
+            <PhoneCall size={16} /> {t('contact.log')}
+          </button>
+        )}
         <a className="btn btn-secondary btn-sm" href={`tel:${client.phone}`}>
           <Phone size={16} /> {t('client.call')}
         </a>
@@ -272,6 +281,14 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
 
       {/* Маалымат */}
       <dl className="dl">
+        {!isRegistrar && (
+          <>
+            <dt>{t('base.status')}</dt>
+            <dd>
+              <OutcomeBadge status={statusOf(client.stage.kind, client.lastOutcome)} />
+            </dd>
+          </>
+        )}
         <dt>{t('client.source')}</dt>
         <dd>
           <SourceBadge source={client.source} />
@@ -437,6 +454,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
       />
       <TaskFormModal open={!!taskOpen} onClose={() => setTaskOpen(null)} clientId={client.id} task={taskOpen?.task} ownerId={client.owner?.id} onDone={onChanged} />
       <CompleteTaskModal task={completeTask} onClose={() => setCompleteTask(null)} onDone={onChanged} />
+      <ContactModal client={contactOpen ? client : null} onClose={() => setContactOpen(false)} onDone={onChanged} />
       <PurchaseModal open={purchaseOpen} onClose={() => setPurchaseOpen(false)} clientId={client.id} onDone={onChanged} />
       <ConfirmDialog open={confirmDelete} onClose={() => setConfirmDelete(false)} onConfirm={remove} danger title={t('client.deleteTitle')} text={t('client.deleteText', { name: client.name })} confirmText={t('common.delete')} />
     </div>
@@ -462,9 +480,11 @@ const ACTIVITY_ICON = {
   TASK_CREATED: CalendarPlus,
   TASK_DONE: Check,
   PURCHASE: ShoppingBag,
+  CONTACT: PhoneCall,
 } as const;
 
-function TimelineItem({ a }: { a: Activity }) {
+/** Тарыхтагы бир окуя. client берилсе (база барагында), кардардын аты да көрсөтүлөт */
+export function TimelineItem({ a, client, onOpen }: { a: Activity; client?: { name: string }; onOpen?: () => void }) {
   const { t } = useTranslation();
   const Icon = ACTIVITY_ICON[a.type];
   const d = (a.data ?? {}) as Record<string, string | number | null>;
@@ -491,6 +511,14 @@ function TimelineItem({ a }: { a: Activity }) {
     case 'NOTE':
       body = <span style={{ whiteSpace: 'pre-wrap' }}>{a.text}</span>;
       break;
+    case 'CONTACT':
+      body = (
+        <div className="stack-sm">
+          <span>{a.outcome && <OutcomeBadge status={a.outcome} />}</span>
+          {a.text && <span className="said">{a.text}</span>}
+        </div>
+      );
+      break;
     case 'TASK_CREATED':
       body = t('activity.taskCreated', { title: a.text });
       break;
@@ -511,10 +539,15 @@ function TimelineItem({ a }: { a: Activity }) {
         <Icon size={14} />
       </span>
       <div className="grow">
+        {client && (
+          <button type="button" className="timeline-client" onClick={onOpen}>
+            {client.name}
+          </button>
+        )}
         <div>{body}</div>
         {a.type === 'STAGE_CHANGED' && a.text && <div className="small muted">{a.text}</div>}
         <div className="small muted">
-          {formatDateTime(a.createdAt)}
+          {client ? formatTime(a.createdAt) : formatDateTime(a.createdAt)}
           {a.user && ` · ${a.user.name}`}
         </div>
       </div>

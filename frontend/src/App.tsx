@@ -16,6 +16,9 @@ const ClientsPage = lazy(() => import('./pages/Clients/ClientsPage'));
 const PurchasedPage = lazy(() => import('./pages/Purchased/PurchasedPage'));
 const TasksPage = lazy(() => import('./pages/Tasks/TasksPage'));
 const ReportsPage = lazy(() => import('./pages/Reports/ReportsPage'));
+const BasePage = lazy(() => import('./pages/Base/BasePage'));
+const CashPage = lazy(() => import('./pages/Cash/CashPage'));
+const SummaryPage = lazy(() => import('./pages/Summary/SummaryPage'));
 const SettingsPage = lazy(() => import('./pages/Settings/SettingsPage'));
 const UsersPage = lazy(() => import('./pages/Users/UsersPage'));
 const LandingPage = lazy(() => import('./pages/Landing/LandingPage'));
@@ -99,6 +102,9 @@ export default function App() {
           <Route path="pipeline/:id" element={<Guard page={(id) => `pipeline:${id}`}><PipelinePage /></Guard>} />
           <Route path="r/:id" element={<Guard page={(id) => `report:${id}`}><ReportPageView /></Guard>} />
           <Route path="clients" element={<Guard page="clients"><ClientsPage /></Guard>} />
+          <Route path="base" element={<Guard page="base"><BasePage /></Guard>} />
+          <Route path="cash" element={<Guard page="cash"><CashPage /></Guard>} />
+          <Route path="summary" element={<Guard page="summary"><SummaryPage /></Guard>} />
           <Route path="purchased" element={<Guard page="purchased"><PurchasedPage /></Guard>} />
           <Route path="tasks" element={<Guard page="tasks"><TasksPage /></Guard>} />
           <Route path="reports" element={<Guard page="reports"><ReportsPage /></Guard>} />
