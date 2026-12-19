@@ -7,7 +7,7 @@ import { useMenu } from './hooks/useMenu';
 import { useReference } from './hooks/useReference';
 import { AppLayout } from './components/layout/AppLayout';
 import { EmptyState } from './components/ui/EmptyState';
-import { Skeleton } from './components/ui/Skeleton';
+import { Loader } from './components/ui/Loader';
 import LoginPage from './pages/Login/LoginPage';
 
 const DashboardPage = lazy(() => import('./pages/Dashboard/DashboardPage'));
@@ -25,14 +25,6 @@ const LandingPage = lazy(() => import('./pages/Landing/LandingPage'));
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const ReportPageView = lazy(() => import('./pages/ReportPage/ReportPageView'));
 
-function FullPageLoader() {
-  return (
-    <div style={{ padding: 32, maxWidth: 480 }}>
-      <Skeleton height={20} count={4} />
-    </div>
-  );
-}
-
 function Forbidden() {
   const { t } = useTranslation();
   return <EmptyState icon={<ShieldAlert size={26} />} title={t('errors.forbidden')} />;
@@ -47,7 +39,7 @@ function Guard({ page, children }: { page: string | ((id: string) => string); ch
   const { canOpen } = useMenu();
   const params = useParams();
   const key = typeof page === 'function' ? page(params.id ?? '') : page;
-  if (!loaded) return <FullPageLoader />;
+  if (!loaded) return <Loader />;
   if (!canOpen(key)) return <Forbidden />;
   return <>{children}</>;
 }
@@ -56,7 +48,7 @@ function Guard({ page, children }: { page: string | ((id: string) => string); ch
 function HomeRedirect() {
   const { loaded } = useReference();
   const { canOpen, visible } = useMenu();
-  if (!loaded) return <FullPageLoader />;
+  if (!loaded) return <Loader />;
   if (canOpen('dashboard')) return <DashboardPage />;
   const first = visible.find((p) => p.path !== '/');
   return first ? <Navigate to={first.path} replace /> : <Forbidden />;
@@ -66,7 +58,7 @@ function HomeRedirect() {
 function PipelineRedirect() {
   const { loaded } = useReference();
   const { visible } = useMenu();
-  if (!loaded) return <FullPageLoader />;
+  if (!loaded) return <Loader />;
   const first = visible.find((p) => p.kind === 'pipeline');
   return first ? <Navigate to={first.path} replace /> : <Forbidden />;
 }
@@ -76,26 +68,26 @@ export default function App() {
   const location = useLocation();
   const { t } = useTranslation();
 
-  if (loading) return <FullPageLoader />;
+  if (loading) return <Loader full />;
 
   if (!user) {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<Suspense fallback={<FullPageLoader />}><LandingPage /></Suspense>} />
-        <Route path="/guide" element={<Suspense fallback={<FullPageLoader />}><LandingPage /></Suspense>} />
-        <Route path="/privacy" element={<Suspense fallback={<FullPageLoader />}><PrivacyPage /></Suspense>} />
+        <Route path="/" element={<Suspense fallback={<Loader full />}><LandingPage /></Suspense>} />
+        <Route path="/guide" element={<Suspense fallback={<Loader full />}><LandingPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<Loader full />}><PrivacyPage /></Suspense>} />
         <Route path="*" element={<Navigate to="/login" replace state={{ from: location.pathname }} />} />
       </Routes>
     );
   }
 
   return (
-    <Suspense fallback={<FullPageLoader />}>
+    <Suspense fallback={<Loader full />}>
       <Routes>
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/guide" element={<LandingPage />} />
-        <Route path="/privacy" element={<Suspense fallback={<FullPageLoader />}><PrivacyPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<Loader full />}><PrivacyPage /></Suspense>} />
         <Route element={<AppLayout />}>
           <Route index element={<HomeRedirect />} />
           <Route path="pipeline" element={<PipelineRedirect />} />

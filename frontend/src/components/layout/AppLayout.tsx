@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Loader } from '../ui/Loader';
 import { Logo, Sidebar } from '../ui/Sidebar';
 import { ClientCardProvider, useClientCard } from '../../hooks/useClientCard';
 import { useAuth } from '../../hooks/useAuth';
@@ -27,7 +28,10 @@ export function AppLayout() {
         <div className="app-main">
           <Topbar onMenu={() => setOpen(true)} collapsed={collapsed} onCollapse={toggleCollapsed} />
           <main className="app-content">
-            <Outlet />
+            {/* Жаңы бет жүктөлүп жатканда меню ордунда калат */}
+            <Suspense fallback={<Loader />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

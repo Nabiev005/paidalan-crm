@@ -33,7 +33,20 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- React жүктөлгөнгө чейинки экран: components/ui/Loader.tsx менен бирдей -->
+      <div class="loader loader-full">
+        <div class="loader-coin">
+          <img src="/favicon.png?v=2" alt="" width="112" height="112" />
+          <img src="/favicon.png?v=2" alt="" width="112" height="112" />
+        </div>
+      </div>
+    </div>
+    <script>
+      try {
+        document.querySelector('.loader-coin').getAnimations().forEach(function (a) { a.startTime = 0; });
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,60 @@
+/*
+ * Жүктөлүү экраны: логотиптин тегерек белгиси тыйындай айланат.
+ * Ушул эле белгилөө index.html'де да бар (React жүктөлгөнгө чейин көрүнөт) — экөөнү бирге өзгөртүңүз.
+ */
+.loader {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  perspective: 700px;
+  /* Тез ачылган бетте белги "жарк" этпесин */
+  animation: loader-in 0.25s ease-out 0.15s both;
+}
+.loader-full {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  animation: none;
+}
+.loader-coin {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  transform-style: preserve-3d;
+  animation: loader-spin 2.4s linear infinite;
+}
+/* Эки бети тең логотип: артын карап турганда да жазуу тескери окулбайт */
+.loader-coin img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.loader-coin img + img {
+  transform: rotateY(180deg);
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loader-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* global.css кыймылды өчүрсө да, жүктөлүп жатканы билинип турсун */
+@media (prefers-reduced-motion: reduce) {
+  .loader-coin {
+    animation: loader-pulse 2.4s ease-in-out infinite !important;
+  }
+}
