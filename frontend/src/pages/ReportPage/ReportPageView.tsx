@@ -15,6 +15,7 @@ import { ConfirmDialog } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { RangeParams, ReportFilters, Widget } from '../../utils/types';
+import { tn } from '../../i18n';
 
 interface Draft {
   name: string;
@@ -96,7 +97,7 @@ export default function ReportPageView() {
           {draft ? (
             <input className="input report-title-input" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-label={t('report.name')} />
           ) : (
-            <h1>{label ?? page.name}</h1>
+            <h1>{label ?? tn(page.name)}</h1>
           )}
           <p className="page-subtitle">{t('report.subtitle')}</p>
         </div>
@@ -121,14 +122,14 @@ export default function ReportPageView() {
           <select className="select" value={activeFilters.pipelineId ?? ''} onChange={(e) => setFilter('pipelineId', e.target.value)} aria-label={t('client.pipeline')}>
             <option value="">{t('clients.allPipelines')}</option>
             {activePipelines.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
+              <option key={p.id} value={p.id}>{tn(p.name)}</option>
             ))}
           </select>
         )}
         <select className="select" value={activeFilters.sourceId ?? ''} onChange={(e) => setFilter('sourceId', e.target.value)} aria-label={t('client.source')}>
           <option value="">{t('report.allSources')}</option>
           {sources.map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
+            <option key={s.id} value={s.id}>{tn(s.name)}</option>
           ))}
         </select>
         {isAdmin && (
@@ -160,7 +161,7 @@ export default function ReportPageView() {
         loading={saving}
         danger
         title={t('report.deleteTitle')}
-        text={t('report.deleteText', { name: page.name })}
+        text={t('report.deleteText', { name: tn(page.name) })}
         confirmText={t('common.delete')}
       />
     </div>

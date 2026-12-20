@@ -1,7 +1,7 @@
 export type Role = 'ADMIN' | 'SELLER' | 'REGISTRAR';
 export type StageKind = 'OPEN' | 'WON' | 'LOST';
-/** Кардардын абалы: ачык кардар «карала элек» же «процессте» болот (backend'деги untouchedWhere) */
-export type WorkState = 'NEW' | 'PROCESS' | 'WON' | 'LOST';
+/** Кардардын абалы: ачык кардар «карала элек», «иштелүүдө» же «процессте» болот (backend'деги openStateWhere) */
+export type WorkState = 'NEW' | 'WORK' | 'PROCESS' | 'WON' | 'LOST';
 export type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'MONEY' | 'SELECT' | 'DATE' | 'CHECKBOX';
 export type TaskIcon = 'phone' | 'message' | 'meeting' | 'mail' | 'other';
 export type ActivityType = 'CREATED' | 'UPDATED' | 'STAGE_CHANGED' | 'ASSIGNED' | 'NOTE' | 'TASK_CREATED' | 'TASK_DONE' | 'PURCHASE' | 'CONTACT';

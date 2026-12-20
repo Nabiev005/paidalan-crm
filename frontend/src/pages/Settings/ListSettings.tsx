@@ -9,6 +9,7 @@ import { Field } from '../../components/ui/Form';
 import { Badge } from '../../components/ui/Badge';
 import { TaskTypeIcon, TASK_ICON_KEYS } from '../../components/client/TaskTypeIcon';
 import type { CustomField, FieldType, Pipeline, Source, Stage, StageKind, TaskIcon, TaskType } from '../../utils/types';
+import { tn } from '../../i18n';
 
 const PALETTE = ['#5170FF', '#0EA5E9', '#8B5CF6', '#F59E0B', '#1F7A4D', '#8A2A2A', '#E1306C', '#25D366', '#141A33', '#A3480F', '#27A8C8', '#5D6585'];
 
@@ -212,7 +213,7 @@ function PipelinesSettings({ selected, onSelect, autoAdd, onAutoAdded }: { selec
           render={(p) => (
             <button type="button" className={`pipeline-pick ${p.id === selected ? 'active' : ''}`} onClick={() => onSelect(p.id)} aria-pressed={p.id === selected}>
               <span className="stage-dot" style={{ background: p.color, width: 12, height: 12 }} />
-              <span className="ellipsis" style={{ fontWeight: 600 }}>{p.name}</span>
+              <span className="ellipsis" style={{ fontWeight: 600 }}>{tn(p.name)}</span>
               <span className="small muted">{t('settings.stageCount', { count: stages.filter((s) => s.pipelineId === p.id).length })}</span>
             </button>
           )}
@@ -228,7 +229,7 @@ function PipelinesSettings({ selected, onSelect, autoAdd, onAutoAdded }: { selec
           </Field>
         </div>
       </Modal>
-      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deletePipelineText', { name: actions.deleting?.name })} confirmText={t('common.delete')} />
+      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deletePipelineText', { name: tn(actions.deleting?.name ?? '') })} confirmText={t('common.delete')} />
     </section>
   );
 }
@@ -278,7 +279,7 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
 
   return (
     <section className="card">
-      <SectionHead title={t('settings.stagesOf', { name: pipeline.name })} hint={t('settings.stagesHint')} onAdd={() => setEditing({})} addLabel={t('settings.addStage')} />
+      <SectionHead title={t('settings.stagesOf', { name: tn(pipeline.name) })} hint={t('settings.stagesHint')} onAdd={() => setEditing({})} addLabel={t('settings.addStage')} />
       <div className="card-body">
         <SortableList
           kind="stages"
@@ -289,7 +290,7 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
           render={(s) => (
             <div className="row" style={{ gap: 10 }}>
               <span className="stage-dot" style={{ background: s.color, width: 12, height: 12 }} />
-              <span style={{ fontWeight: 500 }} className="ellipsis">{s.name}</span>
+              <span style={{ fontWeight: 500 }} className="ellipsis">{tn(s.name)}</span>
               <Badge tone={s.kind === 'WON' ? 'success' : s.kind === 'LOST' ? 'danger' : 'neutral'}>{t(`stageKind.${s.kind}`)}</Badge>
             </div>
           )}
@@ -314,7 +315,7 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
           </Field>
         </div>
       </Modal>
-      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteStageText', { name: actions.deleting?.name })} confirmText={t('common.delete')} />
+      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteStageText', { name: tn(actions.deleting?.name ?? '') })} confirmText={t('common.delete')} />
     </section>
   );
 }
@@ -363,7 +364,7 @@ export function SourcesSettings() {
           render={(s) => (
             <span className="source-tag" style={{ fontSize: 'var(--font-size-md)', fontWeight: 500 }}>
               <span className="source-dot" style={{ background: s.color, width: 12, height: 12 }} />
-              {s.name}
+              {tn(s.name)}
             </span>
           )}
         />
@@ -378,7 +379,7 @@ export function SourcesSettings() {
           </Field>
         </div>
       </Modal>
-      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteSourceText', { name: actions.deleting?.name })} confirmText={t('common.delete')} />
+      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteSourceText', { name: tn(actions.deleting?.name ?? '') })} confirmText={t('common.delete')} />
     </section>
   );
 }
@@ -427,7 +428,7 @@ export function TaskTypesSettings() {
           render={(s) => (
             <span className="row" style={{ gap: 10, fontWeight: 500 }}>
               <TaskTypeIcon icon={s.icon} size={18} />
-              {s.name}
+              {tn(s.name)}
             </span>
           )}
         />
@@ -448,7 +449,7 @@ export function TaskTypesSettings() {
           </Field>
         </div>
       </Modal>
-      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteTaskTypeText', { name: actions.deleting?.name })} confirmText={t('common.delete')} />
+      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteTaskTypeText', { name: tn(actions.deleting?.name ?? '') })} confirmText={t('common.delete')} />
     </section>
   );
 }
@@ -525,12 +526,12 @@ export function FieldsSettings() {
           render={(f) => (
             <div>
               <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 500 }}>{f.label}</span>
+                <span style={{ fontWeight: 500 }}>{tn(f.label)}</span>
                 <Badge tone="neutral">{t(`fieldType.${f.type}`)}</Badge>
                 {f.required && <Badge tone="warning">{t('settings.required')}</Badge>}
                 {f.showInList && <Badge tone="brand">{t('settings.inList')}</Badge>}
               </div>
-              {f.type === 'SELECT' && <div className="small muted ellipsis">{f.options.join(' · ')}</div>}
+              {f.type === 'SELECT' && <div className="small muted ellipsis">{f.options.map(tn).join(' · ')}</div>}
             </div>
           )}
         />
@@ -593,7 +594,7 @@ export function FieldsSettings() {
           </label>
         </div>
       </Modal>
-      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteFieldText', { name: actions.deleting?.label })} confirmText={t('common.delete')} />
+      <ConfirmDialog open={!!actions.deleting} onClose={() => actions.setDeleting(null)} onConfirm={actions.confirmDelete} danger title={t('settings.deleteTitle')} text={t('settings.deleteFieldText', { name: tn(actions.deleting?.label ?? '') })} confirmText={t('common.delete')} />
     </section>
   );
 }

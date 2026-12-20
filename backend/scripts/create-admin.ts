@@ -19,6 +19,7 @@ async function ensureDefaults() {
     const pipeline = (await prisma.pipeline.findFirst()) ?? (await prisma.pipeline.create({ data: { name: 'Ноутбук сатуу' } }));
     const stages = [
       ['Жаңы кардар', '#5170FF', 'OPEN'],
+      ['Иштелүүдө', '#14B8A6', 'OPEN'],
       ['Байланышылды', '#0EA5E9', 'OPEN'],
       ['Кызыгып жатат', '#8B5CF6', 'OPEN'],
       ['Дүкөнгө келет', '#F59E0B', 'OPEN'],

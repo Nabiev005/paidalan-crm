@@ -18,6 +18,7 @@ import { CompleteTaskModal } from '../../components/client/ClientModals';
 import { formatDateTime, formatPhone } from '../../utils/format';
 import type { Task } from '../../utils/types';
 import './TasksPage.css';
+import { tn } from '../../i18n';
 
 type Status = 'overdue' | 'today' | 'upcoming' | 'done';
 const STATUSES: Status[] = ['overdue', 'today', 'upcoming', 'done'];
@@ -91,7 +92,7 @@ export default function TasksPage() {
               <option value="">{t('tasks.allTypes')}</option>
               {activeTaskTypes.map((tt) => (
                 <option key={tt.id} value={tt.id}>
-                  {tt.name}
+                  {tn(tt.name)}
                 </option>
               ))}
             </select>

@@ -10,6 +10,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useToast } from '../../hooks/useToast';
 import { FieldInput, fromDraft, toDraft, type FieldDraft } from './FieldInput';
 import type { ClientDetail, ClientListItem } from '../../utils/types';
+import { tn } from '../../i18n';
 
 interface Props {
   open: boolean;
@@ -171,7 +172,7 @@ export function ClientFormModal({ open, onClose, client, onSaved, defaultPipelin
                 onClick={() => set('sourceId')(s.id)}
               >
                 <span className="source-dot" style={{ background: s.color }} />
-                {s.name}
+                {tn(s.name)}
               </button>
             ))}
           </div>
@@ -184,7 +185,7 @@ export function ClientFormModal({ open, onClose, client, onSaved, defaultPipelin
             <div className="chips">
               {activePipelines.map((p) => (
                 <button key={p.id} type="button" className={`chip ${form.pipelineId === p.id ? 'active' : ''}`} onClick={() => set('pipelineId')(p.id)}>
-                  {p.name}
+                  {tn(p.name)}
                 </button>
               ))}
             </div>
@@ -212,7 +213,7 @@ export function ClientFormModal({ open, onClose, client, onSaved, defaultPipelin
                 key={f.id}
                 label={
                   <>
-                    {f.label}
+                    {tn(f.label)}
                     {f.required && <span className="required-mark"> *</span>}
                   </>
                 }

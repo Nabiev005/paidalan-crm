@@ -11,8 +11,9 @@ import {
   type DateRange,
   type RangePreset,
 } from '../utils/dateRange';
-import { untouchedWhere } from './client.service';
+import { openStateWhere } from './client.service';
 import { bucketize, changePercent, conversion } from '../utils/stats';
+import { translateName } from '../i18n/names';
 
 export type Granularity = 'hour' | 'day' | 'month';
 
@@ -254,7 +255,8 @@ export async function analytics(preset: RangePreset, range: DateRange, filters: 
 
   const reasons = new Map<string, number>();
   for (const l of lost) {
-    const key = (l.lostReason ?? '—').trim() || '—';
+    // Бир эле себеп эки тилде жазылышы мүмкүн («Баасы кымбат» / «Дорого»): бирге эсептелет
+    const key = translateName('ky', (l.lostReason ?? '—').trim() || '—');
     reasons.set(key, (reasons.get(key) ?? 0) + 1);
   }
 
@@ -278,15 +280,19 @@ export async function analytics(preset: RangePreset, range: DateRange, filters: 
  * Ачык кадамдарда азыркы кардарлар, «Сатылды» менен «Баш тартты» кадамдарында ушул мезгилде өткөндөр саналат.
  */
 export async function summary(range: DateRange) {
-  const [pipelines, untouched] = await Promise.all([
+  const states = await openStateWhere();
+  const countOf = (w: Prisma.ClientWhereInput) => prisma.client.count({ where: { AND: [w, { deletedAt: null, stage: { pipeline: { isActive: true } } }] } });
+  const [pipelines, NEW, WORK, PROCESS] = await Promise.all([
     funnelsOf(range, { client: {}, purchase: {}, task: {} }),
-    untouchedWhere().then((w) => prisma.client.count({ where: { AND: [w, { deletedAt: null, stage: { pipeline: { isActive: true } } }] } })),
+    countOf(states.NEW),
+    countOf(states.WORK),
+    countOf(states.PROCESS),
   ]);
   const stages = pipelines.flatMap((p) => p.stages);
   const sum = (kind: StageKind) => stages.filter((s) => s.kind === kind).reduce((n, s) => n + s.count, 0);
   return {
     range: { from: range.start, to: new Date(range.end.getTime() - 1) },
-    totals: { NEW: untouched, PROCESS: sum('OPEN') - untouched, WON: sum('WON'), LOST: sum('LOST') },
+    totals: { NEW, WORK, PROCESS, WON: sum('WON'), LOST: sum('LOST') },
     pipelines,
   };
 }

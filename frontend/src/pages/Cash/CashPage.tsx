@@ -21,6 +21,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDate, formatDateTime, formatMoney, formatTime, minutesBetween, typedSom } from '../../utils/format';
 import type { ActiveShift, CashMovement, RangeParams, Shift, ShiftRow } from '../../utils/types';
 import './CashPage.css';
+import { tn } from '../../i18n';
 
 const PAGE_SIZE = 15;
 const QUICK = { EXPENSE: ['delivery', 'household', 'salary', 'owner'], INCOME: ['change', 'debt'] } as const;
@@ -339,7 +340,7 @@ function ShiftFeed({ shift, onClient, onRemove }: { shift: Shift; onClient: (id:
                 {r.p.isCash ? '+ ' : ''}
                 {formatMoney(r.p.amount)}
               </span>
-              <span className="small muted">{r.p.paymentMethod ?? t('summary.noPayment')}</span>
+              <span className="small muted">{r.p.paymentMethod ? tn(r.p.paymentMethod) : t('summary.noPayment')}</span>
             </div>
           </li>
         ) : (

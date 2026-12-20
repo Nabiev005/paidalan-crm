@@ -11,6 +11,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDate, formatNumber, onDark } from '../../utils/format';
 import type { RangeParams, SummaryData } from '../../utils/types';
 import './SummaryPage.css';
+import { tn } from '../../i18n';
 
 export default function SummaryPage() {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ function Sheet({ data, company }: { data: SummaryData; company: string }) {
       </header>
 
       <dl className="sheet-facts">
-        {(['NEW', 'PROCESS', 'WON', 'LOST'] as const).map((k) => (
+        {(['NEW', 'WORK', 'PROCESS', 'WON', 'LOST'] as const).map((k) => (
           <div key={k}>
             <dt>{t(`clients.kind.${k}`)}</dt>
             <dd className="num">{formatNumber(data.totals[k])}</dd>
@@ -64,7 +65,7 @@ function Sheet({ data, company }: { data: SummaryData; company: string }) {
         const max = Math.max(1, ...p.stages.map((s) => s.count));
         return (
           <section key={p.id} className="sheet-section">
-            {data.pipelines.length > 1 && <h2>{p.name}</h2>}
+            {data.pipelines.length > 1 && <h2>{tn(p.name)}</h2>}
             <table className="sheet-stages">
               <thead className="sr-only">
                 <tr>
@@ -75,7 +76,7 @@ function Sheet({ data, company }: { data: SummaryData; company: string }) {
               <tbody>
                 {p.stages.map((s) => (
                   <tr key={s.id}>
-                    <th scope="row">{s.name}</th>
+                    <th scope="row">{tn(s.name)}</th>
                     <td className="sheet-bar" aria-hidden>
                       {s.count > 0 && <span style={{ width: `${Math.max(1, (s.count / max) * 100)}%`, background: onDark(s.color) }} />}
                     </td>

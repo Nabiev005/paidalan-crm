@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import ky from './locales/ky.json';
 import ru from './locales/ru.json';
+import { translateName } from './names';
 
 export type Lang = 'ky' | 'ru';
 const STORAGE_KEY = 'pd_lang';
@@ -15,6 +16,11 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   returnNull: false,
 });
+
+/** Базадагы даяр аттарды (кадам, булак, талаа, себеп...) учурдагы тилде көрсөтөт. Формадагы маанини которбойт */
+export function tn(name: string): string {
+  return translateName(i18n.language, name);
+}
 
 export function setLanguage(lang: Lang) {
   i18n.changeLanguage(lang);

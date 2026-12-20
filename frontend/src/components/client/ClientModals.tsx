@@ -8,6 +8,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useToast } from '../../hooks/useToast';
 import { atLocalTime, fromDateTimeInput, parseSom, toDateTimeInput, todayKey } from '../../utils/format';
 import type { Stage, Task } from '../../utils/types';
+import { tn } from '../../i18n';
 
 export const PAYMENT_METHODS = ['cash', 'card', 'qr', 'transfer', 'credit'] as const;
 
@@ -118,7 +119,7 @@ export function MoveStageModal({
     setSaving(true);
     try {
       await clientsApi.move(clientId, body);
-      toast.success(t('client.movedTo', { stage: target.name }));
+      toast.success(t('client.movedTo', { stage: tn(target.name) }));
       onDone();
       onClose();
     } catch (e) {
@@ -140,7 +141,7 @@ export function MoveStageModal({
             {t('common.cancel')}
           </button>
           <button className={`btn ${target.kind === 'LOST' ? 'btn-danger' : 'btn-primary'}`} onClick={submit} disabled={saving}>
-            {t('client.moveConfirm', { stage: target.name })}
+            {t('client.moveConfirm', { stage: tn(target.name) })}
           </button>
         </>
       }
@@ -320,10 +321,10 @@ export function TaskFormModal({
               className={`chip ${typeId === tt.id ? 'active' : ''}`}
               onClick={() => {
                 setTypeId(tt.id);
-                if (!title.trim()) setTitle(tt.name);
+                if (!title.trim()) setTitle(tn(tt.name));
               }}
             >
-              {tt.name}
+              {tn(tt.name)}
             </button>
           ))}
         </div>

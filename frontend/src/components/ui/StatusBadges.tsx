@@ -1,11 +1,12 @@
 import { tint } from '../../utils/format';
+import { tn } from '../../i18n';
 
 /** Админ тандаган түс менен этаптын белгиси */
 export function StageBadge({ stage }: { stage: { name: string; color: string } }) {
   return (
     <span className="badge" style={{ background: tint(stage.color, 0.14), color: 'var(--color-text)' }}>
       <span className="stage-dot" style={{ background: stage.color }} />
-      {stage.name}
+      {tn(stage.name)}
     </span>
   );
 }
@@ -16,7 +17,7 @@ export function SourceBadge({ source }: { source: { name: string; color: string 
   return (
     <span className="source-tag">
       <span className="source-dot" style={{ background: source.color }} />
-      {source.name}
+      {tn(source.name)}
     </span>
   );
 }

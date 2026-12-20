@@ -3,6 +3,7 @@ import { ZodError, type ZodIssue } from 'zod';
 import { Prisma } from '@prisma/client';
 import { AppError } from '../utils/errors';
 import { isMessageKey, langOf, t, type Lang } from '../i18n';
+import { translateName } from '../i18n/names';
 
 /** Zod катасын колдонуучунун тилине которот */
 function zodIssueMessage(lang: Lang, issue: ZodIssue): string {
@@ -23,6 +24,11 @@ function zodIssueMessage(lang: Lang, issue: ZodIssue): string {
     default:
       return t(lang, 'v.invalid');
   }
+}
+
+/** Катанын ичиндеги кадамдын же талаанын аты да колдонуучунун тилинде чыгат */
+function nameParams(lang: Lang, params: AppError['params']) {
+  return Object.fromEntries(Object.entries(params ?? {}).map(([k, v]) => [k, (k === 'stage' || k === 'field') && typeof v === 'string' ? translateName(lang, v) : v]));
 }
 
 export function notFoundHandler(req: Request, res: Response) {
@@ -49,7 +55,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
 
   if (err instanceof AppError) {
-    return res.status(err.status).json({ error: { code: err.code, message: t(lang, err.code, err.params) } });
+    return res.status(err.status).json({ error: { code: err.code, message: t(lang, err.code, nameParams(lang, err.params)) } });
   }
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {

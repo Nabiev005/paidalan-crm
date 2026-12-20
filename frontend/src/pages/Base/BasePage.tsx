@@ -21,6 +21,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDate, formatDateTime, formatMoney, formatNumber, formatPhone } from '../../utils/format';
 import type { BaseClient, BaseStatus, JournalItem, RangeParams } from '../../utils/types';
 import './BasePage.css';
+import { tn } from '../../i18n';
 
 const PAGE_SIZE = 25;
 const KINDS = ['CONTACT', 'PURCHASE', 'STAGE_CHANGED', 'NOTE', 'CREATED'] as const;
@@ -79,7 +80,7 @@ function Said({ c }: { c: BaseClient }) {
       </div>
     );
   }
-  const text = (c.status === 'REFUSED' ? c.lostReason : null) ?? (c.lastContact ? c.lastContact.text : c.note);
+  const text = (c.status === 'REFUSED' && c.lostReason ? tn(c.lostReason) : null) ?? (c.lastContact ? c.lastContact.text : c.note);
   return text ? <div className="base-said">{text}</div> : <span className="muted">—</span>;
 }
 
@@ -180,7 +181,7 @@ function Clients() {
             <option value="">{t('clients.allSources')}</option>
             {activeSources.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {tn(s.name)}
               </option>
             ))}
           </select>

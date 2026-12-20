@@ -20,6 +20,7 @@ import { sendExcel } from '../utils/excel';
 import { langOf } from '../i18n';
 import { prisma } from '../utils/prisma';
 import { formatDateLocal } from '../utils/dateRange';
+import { translateName } from '../i18n/names';
 
 export async function list(req: Request, res: Response) {
   res.json(await service.listClients(clientListSchema.parse(req.query), actorOf(req)));
@@ -87,6 +88,7 @@ const H = {
 
 export async function exportClients(req: Request, res: Response) {
   const h = H[langOf(req)];
+  const tn = (name?: string | null) => translateName(langOf(req), name ?? '');
   const query = clientListSchema.parse({ ...req.query, page: 1, pageSize: 200 });
   const fields = await prisma.customField.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } });
   const rows: Record<string, unknown>[] = [];
@@ -98,13 +100,13 @@ export async function exportClients(req: Request, res: Response) {
         name: c.name,
         phone: c.phone,
         phone2: c.phone2 ?? '',
-        source: c.source?.name ?? '',
-        stage: c.stage.name,
+        source: tn(c.source?.name),
+        stage: tn(c.stage.name),
         owner: c.owner?.name ?? '',
         createdBy: c.createdBy.name,
         createdAt: formatDateLocal(c.createdAt),
         note: c.note ?? '',
-        ...Object.fromEntries(fields.map((f) => [`f_${f.id}`, f.type === 'MONEY' && typeof values[f.id] === 'number' ? (values[f.id] as number) / 100 : values[f.id] === true ? '✓' : (values[f.id] ?? '')])),
+        ...Object.fromEntries(fields.map((f) => [`f_${f.id}`, f.type === 'MONEY' && typeof values[f.id] === 'number' ? (values[f.id] as number) / 100 : values[f.id] === true ? '✓' : f.type === 'SELECT' && typeof values[f.id] === 'string' ? tn(values[f.id] as string) : (values[f.id] ?? '')])),
       });
     }
     if (page * query.pageSize >= r.total) break;
@@ -118,13 +120,14 @@ export async function exportClients(req: Request, res: Response) {
     { header: h.owner, key: 'owner', width: 22 },
     { header: h.createdBy, key: 'createdBy', width: 22 },
     { header: h.createdAt, key: 'createdAt', width: 14 },
-    ...fields.map((f) => ({ header: f.label, key: `f_${f.id}` })),
+    ...fields.map((f) => ({ header: tn(f.label), key: `f_${f.id}` })),
     { header: h.note, key: 'note', width: 40 },
   ], rows);
 }
 
 export async function exportPurchases(req: Request, res: Response) {
   const h = H[langOf(req)];
+  const tn = (name?: string | null) => translateName(langOf(req), name ?? '');
   const items = await purchases.exportPurchases(purchaseListSchema.parse({ ...req.query, page: 1, pageSize: 1 }), actorOf(req));
   await sendExcel(res, h.purchases, h.purchases, [
     { header: h.date, key: 'date', width: 14 },
@@ -141,8 +144,8 @@ export async function exportPurchases(req: Request, res: Response) {
     phone: p.client.phone,
     product: p.product,
     amount: p.amount,
-    payment: p.paymentMethod ?? '',
+    payment: tn(p.paymentMethod),
     seller: p.seller.name,
-    source: p.client.source?.name ?? '',
+    source: tn(p.client.source?.name),
   })));
 }

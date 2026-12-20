@@ -41,6 +41,7 @@ import { OutcomeBadge, statusOf } from './Outcome';
 import { TaskTypeIcon } from './TaskTypeIcon';
 import type { Activity, ClientDetail, Stage, Task } from '../../utils/types';
 import './client.css';
+import { tn } from '../../i18n';
 
 type Tab = 'history' | 'tasks' | 'purchases';
 
@@ -110,7 +111,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
     if (stage.kind !== 'OPEN') return setMoveTarget(stage);
     try {
       await clientsApi.move(client.id, { stageId: stage.id });
-      toast.success(t('client.movedTo', { stage: stage.name }));
+      toast.success(t('client.movedTo', { stage: tn(stage.name) }));
       onChanged();
     } catch (e) {
       toast.error(e);
@@ -197,7 +198,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
           >
             {activePipelines.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {tn(p.name)}
               </option>
             ))}
           </select>
@@ -216,9 +217,9 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
               style={active || passed ? { background: active ? s.color : tint(s.color, 0.16), color: active ? '#fff' : 'var(--color-text)' } : undefined}
               disabled={!canWork}
               onClick={() => ensure(() => move(s))}
-              title={s.name}
+              title={tn(s.name)}
             >
-              <span className="ellipsis">{s.name}</span>
+              <span className="ellipsis">{tn(s.name)}</span>
             </button>
           );
         })}
@@ -234,7 +235,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
               disabled={client.stage.id === s.id}
             >
               {s.kind === 'WON' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-              {s.name}
+              {tn(s.name)}
             </button>
           ))}
         </div>
@@ -244,7 +245,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
         <div className="alert alert-danger">
           <XCircle size={18} />
           <span>
-            {t('client.lostReason')}: {client.lostReason}
+            {t('client.lostReason')}: {tn(client.lostReason)}
           </span>
         </div>
       )}
@@ -330,7 +331,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
           </>
         )}
         {activeFields.map((f) => (
-          <FieldRow key={f.id} label={f.label} value={formatFieldValue(f, client.fields[f.id], t('common.yes'))} />
+          <FieldRow key={f.id} label={tn(f.label)} value={formatFieldValue(f, client.fields[f.id], t('common.yes'))} />
         ))}
         {client.note && (
           <>
@@ -428,7 +429,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
                       <div style={{ fontWeight: 500 }}>{p.product}</div>
                       <div className="small muted">
                         {formatDate(p.purchasedAt)} · {p.seller.name}
-                        {p.paymentMethod && ` · ${p.paymentMethod}`}
+                        {p.paymentMethod && ` · ${tn(p.paymentMethod)}`}
                       </div>
                       {p.note && <div className="small">{p.note}</div>}
                     </div>
@@ -496,7 +497,7 @@ export function TimelineItem({ a, client, onOpen }: { a: Activity; client?: { na
   let body: React.ReactNode;
   switch (a.type) {
     case 'CREATED':
-      body = t('activity.created', { source: d.source ?? '—' });
+      body = t('activity.created', { source: tn(String(d.source ?? '—')) });
       break;
     case 'UPDATED':
       body = t('activity.updated');
@@ -520,7 +521,7 @@ export function TimelineItem({ a, client, onOpen }: { a: Activity; client?: { na
       body = (
         <div className="stack-sm">
           <span>{a.outcome && <OutcomeBadge status={a.outcome} />}</span>
-          {a.text && <span className="said">{a.text}</span>}
+          {a.text && <span className="said">{a.outcome === 'REFUSED' ? tn(a.text) : a.text}</span>}
         </div>
       );
       break;
@@ -550,7 +551,7 @@ export function TimelineItem({ a, client, onOpen }: { a: Activity; client?: { na
           </button>
         )}
         <div>{body}</div>
-        {a.type === 'STAGE_CHANGED' && a.text && <div className="small muted">{a.text}</div>}
+        {a.type === 'STAGE_CHANGED' && a.text && <div className="small muted">{tn(a.text)}</div>}
         <div className="small muted">
           {client ? formatTime(a.createdAt) : formatDateTime(a.createdAt)}
           {a.user && ` · ${a.user.name}`}

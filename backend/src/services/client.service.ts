@@ -118,17 +118,31 @@ async function autoOwner(tx: Tx): Promise<string | null> {
 // ───────────── Тизме, такта, карточка ─────────────
 
 /**
- * Ачык кардар эки абалда болот: «карала элек» — биринчи кадамда турат жана бир да сүйлөшүү жазылган эмес;
- * «процессте» — калган ачык кардарлардын баары.
+ * Ачык кардардын үч абалы (эсеп да ушуну колдонот):
+ * NEW: биринчи кадамда турат жана бир да сүйлөшүү жазылган эмес;
+ * WORK: экинчи кадамда («Иштелүүдө»), ошондуктан саны эсептеги кадамдын саны менен дал келет;
+ * PROCESS: калган ачык кардарлар.
  */
-export async function untouchedWhere(): Promise<Prisma.ClientWhereInput> {
+export async function openStateWhere(): Promise<Record<'NEW' | 'WORK' | 'PROCESS', Prisma.ClientWhereInput>> {
   const stages = await prisma.pipelineStage.findMany({
     where: { kind: 'OPEN', isActive: true },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    distinct: ['pipelineId'],
-    select: { id: true },
+    select: { id: true, pipelineId: true },
   });
-  return { stageId: { in: stages.map((s) => s.id) }, lastContactAt: null };
+  const seen = new Map<string, number>();
+  const first: string[] = [];
+  const second: string[] = [];
+  for (const s of stages) {
+    const n = seen.get(s.pipelineId) ?? 0;
+    if (n === 0) first.push(s.id);
+    if (n === 1) second.push(s.id);
+    seen.set(s.pipelineId, n + 1);
+  }
+  return {
+    NEW: { stageId: { in: first }, lastContactAt: null },
+    WORK: { stageId: { in: second } },
+    PROCESS: { stage: { kind: 'OPEN' }, stageId: { notIn: second }, NOT: { stageId: { in: first }, lastContactAt: null } },
+  };
 }
 
 export async function listClients(query: z.infer<typeof clientListSchema>, actor: Actor) {
@@ -143,10 +157,8 @@ export async function listClients(query: z.infer<typeof clientListSchema>, actor
     const range = resolveRange(preset, from, to);
     and.push({ createdAt: { gte: range.start, lt: range.end } });
   }
-  const untouched = await untouchedWhere();
   const kindWhere: Record<NonNullable<typeof kind>, Prisma.ClientWhereInput> = {
-    NEW: untouched,
-    PROCESS: { stage: { kind: 'OPEN' }, NOT: untouched },
+    ...(await openStateWhere()),
     WON: { stage: { kind: 'WON' } },
     LOST: { stage: { kind: 'LOST' } },
   };
@@ -154,7 +166,7 @@ export async function listClients(query: z.infer<typeof clientListSchema>, actor
   const countOf = (k: NonNullable<typeof kind>) => prisma.client.count({ where: { AND: [...and, kindWhere[k]] } });
   const orderBy: Prisma.ClientOrderByWithRelationInput = sort === 'name' ? { name: 'asc' } : { [sort]: 'desc' };
 
-  const [items, total, NEW, PROCESS, WON, LOST] = await Promise.all([
+  const [items, total, NEW, WORK, PROCESS, WON, LOST] = await Promise.all([
     prisma.client.findMany({
       where,
       include: {
@@ -169,12 +181,13 @@ export async function listClients(query: z.infer<typeof clientListSchema>, actor
     prisma.client.count({ where }),
     // Чиптердеги сандар үчүн (kind чыпкасысыз)
     countOf('NEW'),
+    countOf('WORK'),
     countOf('PROCESS'),
     countOf('WON'),
     countOf('LOST'),
   ]);
 
-  const counts = { ALL: NEW + PROCESS + WON + LOST, NEW, PROCESS, WON, LOST };
+  const counts = { ALL: NEW + WORK + PROCESS + WON + LOST, NEW, WORK, PROCESS, WON, LOST };
 
   return {
     items: items.map(({ tasks, _count, ...c }) => ({ ...c, nextTask: tasks[0] ?? null, purchaseCount: _count.purchases })),

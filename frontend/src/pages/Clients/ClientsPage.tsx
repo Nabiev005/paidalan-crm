@@ -20,6 +20,7 @@ import { formatFieldValue } from '../../components/client/FieldInput';
 import { formatDate, formatDateTime, formatNumber, formatPhone } from '../../utils/format';
 import type { ClientListItem, RangePreset, WorkState } from '../../utils/types';
 import './ClientsPage.css';
+import { tn } from '../../i18n';
 
 type KindFilter = 'ALL' | WorkState;
 const PAGE_SIZE = 25;
@@ -82,7 +83,7 @@ export default function ClientsPage() {
     { key: 'owner', header: t('client.owner'), render: (c) => c.owner?.name ?? <span className="muted">{t('client.unassigned')}</span> },
     ...listFields.map<Column<ClientListItem>>((f) => ({
       key: `f_${f.id}`,
-      header: f.label,
+      header: tn(f.label),
       render: (c) => <span className={f.type === 'MONEY' ? 'num' : undefined}>{formatFieldValue(f, c.fields[f.id], t('common.yes'))}</span>,
     })),
     {
@@ -147,7 +148,7 @@ export default function ClientsPage() {
             <Chips
               value={kind}
               onChange={setKind}
-              options={(['ALL', 'NEW', 'PROCESS', 'WON', 'LOST'] as const).map((k) => ({ value: k, label: t(`clients.kind.${k}`), count: data?.counts[k] }))}
+              options={(['ALL', 'NEW', 'WORK', 'PROCESS', 'WON', 'LOST'] as const).map((k) => ({ value: k, label: t(`clients.kind.${k}`), count: data?.counts[k] }))}
             />
           )}
           <div className="toolbar" style={{ flexWrap: 'wrap' }}>
@@ -168,7 +169,7 @@ export default function ClientsPage() {
                 <option value="">{t('clients.allPipelines')}</option>
                 {activePipelines.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {tn(p.name)}
                   </option>
                 ))}
               </select>
@@ -179,14 +180,14 @@ export default function ClientsPage() {
                 {pipelineId || activePipelines.length < 2
                   ? (pipelineId ? stagesOf(pipelineId) : activeStages).map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}
+                        {tn(s.name)}
                       </option>
                     ))
                   : activePipelines.map((p) => (
-                      <optgroup key={p.id} label={p.name}>
+                      <optgroup key={p.id} label={tn(p.name)}>
                         {stagesOf(p.id).map((s) => (
                           <option key={s.id} value={s.id}>
-                            {s.name}
+                            {tn(s.name)}
                           </option>
                         ))}
                       </optgroup>
@@ -197,7 +198,7 @@ export default function ClientsPage() {
               <option value="">{t('clients.allSources')}</option>
               {activeSources.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {tn(s.name)}
                 </option>
               ))}
             </select>

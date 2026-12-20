@@ -18,6 +18,7 @@ import { formatFieldValue } from '../../components/client/FieldInput';
 import { daysSince, formatDateTime, formatMoney, formatPhone, initials, tint } from '../../utils/format';
 import type { Board, BoardClient, Stage } from '../../utils/types';
 import './PipelinePage.css';
+import { tn } from '../../i18n';
 
 export default function PipelinePage() {
   const { t } = useTranslation();
@@ -93,7 +94,7 @@ export default function PipelinePage() {
     <div className="page pipeline-page">
       <div className="page-header">
         <div>
-          <h1>{menuLabel ?? data?.pipeline.name ?? t('pipeline.title')}</h1>
+          <h1>{menuLabel ?? (data && tn(data.pipeline.name)) ?? t('pipeline.title')}</h1>
           <p className="page-subtitle">{canMove ? t('pipeline.subtitle') : t('pipeline.subtitleReadonly')}</p>
         </div>
       </div>
@@ -107,7 +108,7 @@ export default function PipelinePage() {
           <option value="">{t('clients.allSources')}</option>
           {activeSources.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
+              {tn(s.name)}
             </option>
           ))}
         </select>
@@ -147,12 +148,12 @@ export default function PipelinePage() {
                     if (!e.currentTarget.contains(e.relatedTarget as Node)) setOverStage(null);
                   }}
                   onDrop={(e) => drop(e, stage)}
-                  aria-label={stage.name}
+                  aria-label={tn(stage.name)}
                 >
                   <header className="board-col-head">
                     <span className="board-col-bar" style={{ background: stage.color }} />
                     <div className="row-between">
-                      <span className="board-col-title ellipsis">{stage.name}</span>
+                      <span className="board-col-title ellipsis">{tn(stage.name)}</span>
                       <span className="chip-count">{total}</span>
                     </div>
                     {stage.kind === 'WON' && <div className="small muted num">{formatMoney(sum)}</div>}
@@ -196,7 +197,7 @@ export default function PipelinePage() {
                           const v = formatFieldValue(f, c.fields[f.id], t('common.yes'));
                           return v !== '—' ? (
                             <div key={f.id} className="small deal-field ellipsis">
-                              <span className="muted">{f.label}:</span> {v}
+                              <span className="muted">{tn(f.label)}:</span> {v}
                             </div>
                           ) : null;
                         })}
@@ -205,7 +206,7 @@ export default function PipelinePage() {
                           {c.source && (
                             <span className="source-tag small">
                               <span className="source-dot" style={{ background: c.source.color }} />
-                              {c.source.name}
+                              {tn(c.source.name)}
                             </span>
                           )}
                           <span className="small muted" title={t('client.inStage')}>

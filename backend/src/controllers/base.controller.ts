@@ -6,6 +6,7 @@ import { AppError } from '../utils/errors';
 import { formatDateLocal } from '../utils/dateRange';
 import { sendExcel } from '../utils/excel';
 import { langOf } from '../i18n';
+import { translateName } from '../i18n/names';
 
 export async function list(req: Request, res: Response) {
   res.json(await service.listBase(baseListSchema.parse(req.query), actorOf(req)));
@@ -30,6 +31,7 @@ const H = {
 
 export async function exportBase(req: Request, res: Response) {
   const h = H[langOf(req)];
+  const tn = (name?: string | null) => translateName(langOf(req), name ?? '');
   const rows = await service.exportRows(baseListSchema.parse({ ...req.query, page: 1, pageSize: 1 }), actorOf(req));
   await sendExcel(res, h.sheet, h.sheet, [
     { header: h.name, key: 'name', width: 26 },
@@ -47,13 +49,13 @@ export async function exportBase(req: Request, res: Response) {
     name: c.name,
     phone: c.phone,
     status: h.statuses[c.status],
-    said: (c.status === 'REFUSED' ? c.lostReason : null) ?? (c.lastContact ? c.lastContact.text : c.note) ?? '',
+    said: (c.status === 'REFUSED' && c.lostReason ? tn(c.lostReason) : null) ?? (c.lastContact ? c.lastContact.text : c.note) ?? '',
     contacts: c.contactCount,
     last: c.lastContact ? formatDateLocal(c.lastContact.createdAt) : '',
     product: c.lastPurchase?.product ?? '',
     total: c.purchaseTotal || '',
     owner: c.owner?.name ?? '',
-    source: c.source?.name ?? '',
+    source: tn(c.source?.name),
     created: formatDateLocal(c.createdAt),
   })));
 }

@@ -96,7 +96,7 @@ export default function App() {
           <Route path="base" element={<Guard page="base"><BasePage /></Guard>} />
           <Route path="cash" element={<Guard page="cash"><CashPage /></Guard>} />
           <Route path="summary" element={<Guard page="summary"><SummaryPage /></Guard>} />
-          <Route path="purchased" element={<Navigate to="/base" replace />} />
+          <Route path="purchased" element={<Navigate to="/clients" replace />} />
           <Route path="tasks" element={<Guard page="tasks"><TasksPage /></Guard>} />
           <Route path="reports" element={<Guard page="reports"><ReportsPage /></Guard>} />
           <Route path="users" element={<Guard page="users"><UsersPage /></Guard>} />

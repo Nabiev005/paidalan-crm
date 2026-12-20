@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { MoneyInput } from '../ui/Form';
 import { formatDate, formatMoney, formatNumber, parseSom, toSomInput } from '../../utils/format';
 import type { CustomField } from '../../utils/types';
+import { tn } from '../../i18n';
 
 export type FieldDraft = Record<string, string | boolean>;
 
@@ -47,7 +48,7 @@ export function FieldInput({ field, value, onChange }: { field: CustomField; val
           <option value="">{t('common.select')}</option>
           {field.options.map((o) => (
             <option key={o} value={o}>
-              {o}
+              {tn(o)}
             </option>
           ))}
         </select>
@@ -76,6 +77,8 @@ export function formatFieldValue(field: CustomField, value: unknown, yes: string
       return formatDate(`${value}T00:00:00+06:00`);
     case 'CHECKBOX':
       return value === true ? yes : '—';
+    case 'SELECT':
+      return tn(String(value));
     default:
       return String(value);
   }

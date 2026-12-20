@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from 'recharts';
 import { formatKey, formatMoney, formatNumber, onDark } from '../utils/format';
+import i18n from '../i18n';
 
 const AXIS = { fontSize: 12, fill: 'var(--color-text-secondary)' };
 
 /** Огдогу кыскартылган сом: 1 250 000 → 1,3 млн */
 export function shortSom(tyiyn: number): string {
   const som = tyiyn / 100;
-  if (Math.abs(som) >= 1_000_000) return `${(som / 1_000_000).toFixed(1).replace('.', ',')}\u00a0млн`;
-  if (Math.abs(som) >= 1000) return `${Math.round(som / 1000)}\u00a0мин`;
+  if (Math.abs(som) >= 1_000_000) return `${(som / 1_000_000).toFixed(1).replace('.', ',')}\u00a0${i18n.t('common.million')}`;
+  if (Math.abs(som) >= 1000) return `${Math.round(som / 1000)}\u00a0${i18n.t('common.thousand')}`;
   return String(Math.round(som));
 }
 
@@ -56,7 +57,7 @@ export function TrendChart({ data, dataKey, label, height = 280, kind = 'money' 
         </defs>
         <CartesianGrid vertical={false} stroke="var(--color-border)" />
         <XAxis dataKey="key" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(k) => formatKey(String(k), months)} minTickGap={16} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
         <Tooltip content={<ChartTooltip labels={{ [dataKey]: label }} kind={{ [dataKey]: kind }} />} cursor={{ stroke: 'var(--color-text-muted)', strokeDasharray: '3 3' }} />
         <Area type="monotone" dataKey={dataKey} stroke="var(--color-brand)" strokeWidth={2} fill={`url(#fill-${dataKey})`} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-card)' }} />
       </AreaChart>
@@ -74,7 +75,7 @@ export function ColumnChart({ data, dataKey, label, height = 280, kind = 'money'
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap={2}>
         <CartesianGrid vertical={false} stroke="var(--color-border)" />
         <XAxis dataKey="key" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(k) => formatKey(String(k), months)} minTickGap={16} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} allowDecimals={false} domain={yDomain(kind)} tickFormatter={(v) => (kind === 'money' ? shortSom(Number(v)) : formatNumber(Number(v)))} />
         <Tooltip content={<ChartTooltip labels={{ [dataKey]: label }} kind={{ [dataKey]: kind }} />} cursor={{ fill: 'var(--color-brand-soft)' }} />
         <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>

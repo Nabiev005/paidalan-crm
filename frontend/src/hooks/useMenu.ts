@@ -4,6 +4,7 @@ import { BarChart3, BookUser, Clock3, Columns3, FileText, FileBarChart, LayoutDa
 import { useAuth } from './useAuth';
 import { useReference } from './useReference';
 import type { MenuItemConfig, Permission, Role } from '../utils/types';
+import { tn } from '../i18n';
 
 /**
  * Менюдагы ар бир бет. Админ меню жөндөөсүндө атын, иретин, жашырылганын жана
@@ -76,12 +77,12 @@ export function useMenuPages(): MenuPage[] {
       defaults.push(make({ ...b, defaultLabel: t(`nav.${b.key}`), kind: 'builtin' }));
       if (b.key === 'dashboard') {
         for (const p of pipelines.filter((x) => x.isActive)) {
-          defaults.push(make({ key: `pipeline:${p.id}`, path: `/pipeline/${p.id}`, icon: Columns3, perm: 'pipeline.view', defaultLabel: p.name, kind: 'pipeline', refId: p.id }));
+          defaults.push(make({ key: `pipeline:${p.id}`, path: `/pipeline/${p.id}`, icon: Columns3, perm: 'pipeline.view', defaultLabel: tn(p.name), kind: 'pipeline', refId: p.id }));
         }
       }
       if (b.key === 'reports') {
         for (const r of reportPages) {
-          defaults.push(make({ key: `report:${r.id}`, path: `/r/${r.id}`, icon: FileBarChart, perm: 'dashboard.view', defaultLabel: r.name, kind: 'report', refId: r.id }));
+          defaults.push(make({ key: `report:${r.id}`, path: `/r/${r.id}`, icon: FileBarChart, perm: 'dashboard.view', defaultLabel: tn(r.name), kind: 'report', refId: r.id }));
         }
       }
     }
@@ -100,7 +101,7 @@ export function applyConfig(defaults: MenuPage[], config: MenuItemConfig[] | nul
     const roles = c.roles.filter((r) => page.allowedRoles.includes(r));
     result.push({
       ...page,
-      label: c.label?.trim() || page.defaultLabel,
+      label: tn(c.label?.trim() || page.defaultLabel),
       hidden: page.lockedRoles.length ? false : c.hidden,
       roles: [...page.lockedRoles.filter((r) => !roles.includes(r)), ...roles],
     });

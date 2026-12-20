@@ -16,6 +16,8 @@ import { formatDateTime, formatMoney, formatNumber, formatPhone, initials, onDar
 import type { AnalyticsData, DashboardData, ReportFilters, Widget, WidgetSize, WidgetType } from '../../utils/types';
 import { newWidget, SIZE_LABEL, WIDGET_GROUPS, WIDGETS } from './catalog';
 import './widgets.css';
+import { useMenu } from '../../hooks/useMenu';
+import { tn } from '../../i18n';
 
 interface BoardProps {
   widgets: Widget[];
@@ -134,7 +136,7 @@ function WidgetControls({
           <option value="">{t('widget.pagePipeline')}</option>
           {activePipelines.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {tn(p.name)}
             </option>
           ))}
         </select>
@@ -198,6 +200,7 @@ function Card({ title, action, children, flush }: { title: string; action?: Reac
 function WidgetView({ widget, data, analytics, loading, filters }: { widget: Widget; data: DashboardData | null; analytics: AnalyticsData | null; loading: boolean; filters?: ReportFilters }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { canOpen } = useMenu();
   const card = useClientCard();
   const first = loading && !data;
   const k = data?.kpis;
@@ -233,12 +236,12 @@ function WidgetView({ widget, data, analytics, loading, filters }: { widget: Wid
       const max = Math.max(1, ...(funnel?.stages.map((s) => s.count) ?? [0]));
       const multi = (data?.funnels.length ?? 0) > 1;
       return (
-        <Card title={multi && funnel ? `${title}: ${funnel.name}` : title}>
+        <Card title={multi && funnel ? `${title}: ${tn(funnel.name)}` : title}>
           {funnel ? (
             <ul className="funnel">
               {funnel.stages.map((s) => (
-                <li key={s.id} onClick={() => navigate(`/pipeline/${funnel.id}`)} title={t('dashboard.openPipeline')}>
-                  <span className="funnel-label ellipsis">{s.name}</span>
+                <li key={s.id} className={canOpen(`pipeline:${funnel.id}`) ? 'is-link' : undefined} {...(canOpen(`pipeline:${funnel.id}`) && { onClick: () => navigate(`/pipeline/${funnel.id}`), title: t('dashboard.openPipeline') })}>
+                  <span className="funnel-label ellipsis">{tn(s.name)}</span>
                   <span className="funnel-bar">
                     <span style={{ width: `${Math.max(3, (s.count / max) * 100)}%`, background: onDark(s.color) }} />
                   </span>
@@ -259,7 +262,7 @@ function WidgetView({ widget, data, analytics, loading, filters }: { widget: Wid
       return (
         <Card title={title}>
           {data?.sources.length ? (
-            <RankBars kind="count" rows={data.sources.map((s) => ({ label: s.name, value: s.leads, color: s.color, sub: t('dashboard.wonShort', { count: s.won }) }))} />
+            <RankBars kind="count" rows={data.sources.map((s) => ({ label: tn(s.name), value: s.leads, color: s.color, sub: t('dashboard.wonShort', { count: s.won }) }))} />
           ) : data ? (
             <p className="muted small">{t('dashboard.noData')}</p>
           ) : (
@@ -440,7 +443,7 @@ function WidgetView({ widget, data, analytics, loading, filters }: { widget: Wid
       return (
         <Card title={title}>
           {analytics?.lostReasons.length ? (
-            <RankBars kind="count" rows={analytics.lostReasons.map((r) => ({ label: r.reason, value: r.count, color: 'var(--color-danger)' }))} />
+            <RankBars kind="count" rows={analytics.lostReasons.map((r) => ({ label: tn(r.reason), value: r.count, color: 'var(--color-danger)' }))} />
           ) : analytics ? (
             <p className="muted small">{t('dashboard.noData')}</p>
           ) : (

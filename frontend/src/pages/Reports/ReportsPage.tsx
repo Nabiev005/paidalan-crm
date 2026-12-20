@@ -15,6 +15,7 @@ import { ColumnChart, RankBars, TrendChart } from '../../components/charts';
 import { formatMoney, formatNumber, initials } from '../../utils/format';
 import type { AnalyticsData, RangeParams, SellerStat, SourceStat } from '../../utils/types';
 import './ReportsPage.css';
+import { tn } from '../../i18n';
 
 type Tab = 'overview' | 'sellers' | 'sources' | 'registrars';
 
@@ -141,7 +142,7 @@ function Overview({ data }: { data: AnalyticsData }) {
           </div>
           <div className="card-body">
             {data.lostReasons.length ? (
-              <RankBars kind="count" rows={data.lostReasons.map((r) => ({ label: r.reason, value: r.count, color: 'var(--color-danger)' }))} />
+              <RankBars kind="count" rows={data.lostReasons.map((r) => ({ label: tn(r.reason), value: r.count, color: 'var(--color-danger)' }))} />
             ) : (
               <p className="muted small">{t('dashboard.noData')}</p>
             )}
@@ -239,7 +240,7 @@ function Sources({ rows }: { rows: SourceStat[] }) {
       render: (r) => (
         <span className="source-tag" style={{ fontSize: 'var(--font-size-md)' }}>
           <span className="source-dot" style={{ background: r.color }} />
-          {r.name}
+          {tn(r.name)}
         </span>
       ),
     },
@@ -259,7 +260,7 @@ function Sources({ rows }: { rows: SourceStat[] }) {
             <span className="card-title">{t('reports.leadsBySource')}</span>
           </div>
           <div className="card-body">
-            <RankBars kind="count" rows={rows.map((r) => ({ label: r.name, value: r.leads, color: r.color }))} />
+            <RankBars kind="count" rows={rows.map((r) => ({ label: tn(r.name), value: r.leads, color: r.color }))} />
           </div>
         </section>
         <section className="card">
@@ -267,7 +268,7 @@ function Sources({ rows }: { rows: SourceStat[] }) {
             <span className="card-title">{t('reports.revenueBySource')}</span>
           </div>
           <div className="card-body">
-            <RankBars rows={[...rows].sort((a, b) => b.revenue - a.revenue).map((r) => ({ label: r.name, value: r.revenue, color: r.color }))} />
+            <RankBars rows={[...rows].sort((a, b) => b.revenue - a.revenue).map((r) => ({ label: tn(r.name), value: r.revenue, color: r.color }))} />
           </div>
         </section>
       </div>
