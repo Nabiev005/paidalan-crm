@@ -1,5 +1,7 @@
 export type Role = 'ADMIN' | 'SELLER' | 'REGISTRAR';
 export type StageKind = 'OPEN' | 'WON' | 'LOST';
+/** Кардардын абалы: ачык кардар «карала элек» же «процессте» болот (backend'деги untouchedWhere) */
+export type WorkState = 'NEW' | 'PROCESS' | 'WON' | 'LOST';
 export type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'MONEY' | 'SELECT' | 'DATE' | 'CHECKBOX';
 export type TaskIcon = 'phone' | 'message' | 'meeting' | 'mail' | 'other';
 export type ActivityType = 'CREATED' | 'UPDATED' | 'STAGE_CHANGED' | 'ASSIGNED' | 'NOTE' | 'TASK_CREATED' | 'TASK_DONE' | 'PURCHASE' | 'CONTACT';
@@ -197,7 +199,7 @@ export interface ClientListItem {
 }
 
 export interface ClientList extends Paged<ClientListItem> {
-  counts: { ALL: number; OPEN: number; WON: number; LOST: number };
+  counts: Record<'ALL' | WorkState, number>;
 }
 
 export interface BoardClient {
@@ -462,15 +464,24 @@ export interface Shift extends ShiftRow {
   purchases: { id: string; product: string; amount: number; paymentMethod: string | null; isCash: boolean; createdAt: string; seller: Ref; client: Ref }[];
 }
 
+/** Колдонуучунун өз сменасы жана акыркы жабылган сменада калган акча */
+export interface CurrentShift {
+  shift: Shift | null;
+  last: { cash: number; name: string } | null;
+}
+
+export type ActiveShift = ShiftRow & { totals: ShiftTotals };
+
+export interface StaffHours extends Ref {
+  shifts: number;
+  minutes: number;
+  working: boolean;
+}
+
 // ───────────── Эсеп ─────────────
 
 export interface SummaryData {
   range: { from: string; to: string };
-  granularity: Granularity;
-  money: { revenue: number; sales: number; average: number; revenueChange: number | null; salesChange: number | null; payments: { method: string | null; cash: boolean; count: number; amount: number }[] };
-  base: { newClients: number; newClientsChange: number | null; lost: number; lostChange: number | null; contacts: Partial<Record<ContactOutcome, number>>; lostReasons: { reason: string; count: number }[] };
-  cash: { shifts: (Omit<ShiftRow, 'openedBy' | 'closedBy' | 'openNote' | 'difference'> & { openedBy: { name: string }; closedBy: { name: string } | null; difference: number })[]; income: number; expense: number };
-  sellers: { id: string; name: string; contacts: number; newClients: number; sales: number; lost: number; revenue: number }[];
-  trend: TrendPoint[];
-  topProducts: { product: string; count: number; revenue: number }[];
+  totals: Record<WorkState, number>;
+  pipelines: DashboardData['funnels'];
 }

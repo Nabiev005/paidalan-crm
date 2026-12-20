@@ -77,14 +77,17 @@ export const reportPageSchema = z.object({
 
 // ───────────── Меню ─────────────
 
-export const BUILTIN_PAGES = ['dashboard', 'clients', 'base', 'purchased', 'cash', 'tasks', 'summary', 'reports', 'users', 'settings'] as const;
-/** Бул беттерди админден жашырууга болбойт — болбосо системаны кайра жөндөй албай калат */
-export const LOCKED_PAGES = ['users', 'settings'];
+export const BUILTIN_PAGES = ['dashboard', 'clients', 'base', 'cash', 'tasks', 'summary', 'reports', 'users', 'settings'] as const;
+/**
+ * Бул беттерди ушул ролдордон жашырууга болбойт: админ системаны кайра жөндөй албай калат,
+ * сатуучу болсо сменасын ача албай, иштей албай калат.
+ */
+export const LOCKED_PAGES: Record<string, Role[]> = { users: ['ADMIN'], settings: ['ADMIN'], cash: ['ADMIN', 'SELLER'] };
 
 const ROLES = ['ADMIN', 'SELLER', 'REGISTRAR'] as const;
 
 export const menuItemSchema = z.object({
-  key: z.string().regex(/^(dashboard|clients|base|purchased|cash|tasks|summary|reports|users|settings|pipeline:[A-Za-z0-9_-]+|report:[A-Za-z0-9_-]+)$/, { message: 'v.invalid' }),
+  key: z.string().regex(/^(dashboard|clients|base|cash|tasks|summary|reports|users|settings|pipeline:[A-Za-z0-9_-]+|report:[A-Za-z0-9_-]+)$/, { message: 'v.invalid' }),
   label: z.string().trim().max(40).nullable().optional(),
   hidden: z.boolean().default(false),
   roles: z.array(z.enum(ROLES)).max(3),
@@ -92,15 +95,15 @@ export const menuItemSchema = z.object({
 export const menuSchema = z.array(menuItemSchema).max(100);
 export type MenuItem = z.infer<typeof menuItemSchema>;
 
-/** Кулпуланган беттер ар дайым админге көрүнөт */
+/** Кулпуланган беттер өз ролдоруна ар дайым көрүнөт */
 export function normalizeMenu(items: MenuItem[]): MenuItem[] {
   const seen = new Set<string>();
   return items
     .filter((i) => !seen.has(i.key) && seen.add(i.key))
     .map((i) => {
       const label = i.label?.trim() || null;
-      if (!LOCKED_PAGES.includes(i.key)) return { ...i, label };
-      const roles: Role[] = i.roles.includes('ADMIN') ? i.roles : ['ADMIN', ...i.roles];
-      return { ...i, label, hidden: false, roles };
+      const locked = LOCKED_PAGES[i.key];
+      if (!locked) return { ...i, label };
+      return { ...i, label, hidden: false, roles: [...locked, ...i.roles.filter((r) => !locked.includes(r))] };
     });
 }

@@ -10,6 +10,8 @@ r.post('/open', h(c.open));
 r.post('/close', h(c.close));
 r.post('/movements', h(c.addMovement));
 r.delete('/movements/:id', h(c.deleteMovement));
+r.get('/active', p('reports.view'), h(c.active));
+r.get('/hours', p('reports.view'), h(c.hours));
 r.get('/shifts', h(c.list));
 r.get('/shifts/:id', h(c.get));
 export default r;

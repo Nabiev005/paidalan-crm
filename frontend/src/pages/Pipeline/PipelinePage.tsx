@@ -10,6 +10,7 @@ import { useMenuPages } from '../../hooks/useMenu';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientCard } from '../../hooks/useClientCard';
+import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { MoveStageModal } from '../../components/client/ClientModals';
@@ -24,6 +25,7 @@ export default function PipelinePage() {
   const { user } = useAuth();
   const { can } = usePermissions();
   const card = useClientCard();
+  const { ensure } = useShift();
   const { activeSources, sellers, activeFields } = useReference();
   const [q, setQ] = useState('');
   const [sourceId, setSourceId] = useState('');
@@ -65,7 +67,7 @@ export default function PipelinePage() {
     return { ...board, columns: columns.map((col) => (col.stage.id === toStageId ? { ...col, total: col.total + 1, clients: [updated, ...col.clients] } : col)) };
   };
 
-  const drop = async (e: DragEvent, stage: Stage) => {
+  const drop = (e: DragEvent, stage: Stage) => {
     e.preventDefault();
     setOverStage(null);
     const id = e.dataTransfer.getData('text/plain') || dragId;
@@ -73,11 +75,13 @@ export default function PipelinePage() {
     if (!id || !data) return;
     const found = findClient(id);
     if (!found || found.from.id === stage.id) return;
-    if (stage.kind !== 'OPEN') return setPending({ client: found.client, stage });
-    const before = data;
-    setData(moveLocally(data, id, stage.id));
+    ensure(() => (stage.kind === 'OPEN' ? moveTo(data, id, stage.id) : setPending({ client: found.client, stage })));
+  };
+
+  const moveTo = async (before: Board, id: string, stageId: string) => {
+    setData(moveLocally(before, id, stageId));
     try {
-      await clientsApi.move(id, { stageId: stage.id });
+      await clientsApi.move(id, { stageId });
       card.bump();
     } catch (err) {
       setData(before);

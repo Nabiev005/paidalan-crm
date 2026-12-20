@@ -30,6 +30,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useReference } from '../../hooks/useReference';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../hooks/useAuth';
+import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { daysSince, formatDate, formatDateTime, formatMoney, formatPhone, formatTime, tint } from '../../utils/format';
 import { formatFieldValue } from './FieldInput';
@@ -86,6 +87,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
   const toast = useToast();
   const { user } = useAuth();
   const { can } = usePermissions();
+  const { ensure } = useShift();
   const { stagesOf, activePipelines, activeFields, sellers } = useReference();
   const [tab, setTab] = useState<Tab>('history');
   const [editOpen, setEditOpen] = useState(false);
@@ -187,7 +189,10 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
             className="select select-sm"
             value={client.stage.pipelineId}
             disabled={!canWork}
-            onChange={(e) => changePipeline(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              ensure(() => changePipeline(next));
+            }}
             aria-label={t('client.pipeline')}
           >
             {activePipelines.map((p) => (
@@ -210,7 +215,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
               className={`stage-step ${active ? 'active' : ''} ${passed ? 'passed' : ''}`}
               style={active || passed ? { background: active ? s.color : tint(s.color, 0.16), color: active ? '#fff' : 'var(--color-text)' } : undefined}
               disabled={!canWork}
-              onClick={() => move(s)}
+              onClick={() => ensure(() => move(s))}
               title={s.name}
             >
               <span className="ellipsis">{s.name}</span>
@@ -225,7 +230,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
               key={s.id}
               type="button"
               className={`btn btn-sm ${s.kind === 'WON' ? 'btn-success-soft' : 'btn-danger-soft'} ${client.stage.id === s.id ? 'is-current' : ''}`}
-              onClick={() => move(s)}
+              onClick={() => ensure(() => move(s))}
               disabled={client.stage.id === s.id}
             >
               {s.kind === 'WON' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
@@ -247,7 +252,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
       {/* Тез байланыш */}
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         {canWork && (
-          <button className="btn btn-primary btn-sm" onClick={() => setContactOpen(true)}>
+          <button className="btn btn-primary btn-sm" onClick={() => ensure(() => setContactOpen(true))}>
             <PhoneCall size={16} /> {t('contact.log')}
           </button>
         )}
@@ -258,17 +263,17 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
           <MessageCircle size={16} /> WhatsApp
         </a>
         {can('clients.edit') && mine && (
-          <button className="btn btn-secondary btn-sm" onClick={() => setEditOpen(true)}>
+          <button className="btn btn-secondary btn-sm" onClick={() => ensure(() => setEditOpen(true))}>
             <Pencil size={16} /> {t('common.edit')}
           </button>
         )}
         {can('tasks.manage') && mine && (
-          <button className="btn btn-secondary btn-sm" onClick={() => setTaskOpen({})}>
+          <button className="btn btn-secondary btn-sm" onClick={() => ensure(() => setTaskOpen({}))}>
             <CalendarPlus size={16} /> {t('task.add')}
           </button>
         )}
         {can('purchases.manage') && mine && (
-          <button className="btn btn-secondary btn-sm" onClick={() => setPurchaseOpen(true)}>
+          <button className="btn btn-secondary btn-sm" onClick={() => ensure(() => setPurchaseOpen(true))}>
             <ShoppingBag size={16} /> {t('purchase.add')}
           </button>
         )}
@@ -307,7 +312,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
           ) : client.owner ? (
             client.owner.name
           ) : user?.role === 'SELLER' ? (
-            <button className="btn btn-primary btn-sm" onClick={() => assign(user.id)}>
+            <button className="btn btn-primary btn-sm" onClick={() => ensure(() => assign(user.id))}>
               <UserPlus size={16} /> {t('client.takeMine')}
             </button>
           ) : (
@@ -358,10 +363,10 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
                     onChange={(e) => setNote(e.target.value)}
                     placeholder={t('client.notePlaceholder')}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addNote();
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ensure(addNote);
                     }}
                   />
-                  <button className="btn btn-primary btn-sm" onClick={addNote} disabled={!note.trim()}>
+                  <button className="btn btn-primary btn-sm" onClick={() => ensure(addNote)} disabled={!note.trim()}>
                     <StickyNote size={16} /> {t('client.addNote')}
                   </button>
                 </div>
@@ -384,7 +389,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
                       <button
                         type="button"
                         className="task-check"
-                        onClick={() => (task.doneAt ? reopen(task) : setCompleteTask(task))}
+                        onClick={() => ensure(() => (task.doneAt ? reopen(task) : setCompleteTask(task)))}
                         aria-label={task.doneAt ? t('task.reopen') : t('task.markDone')}
                         disabled={!can('tasks.manage')}
                       >
@@ -402,7 +407,7 @@ function ClientCard({ client, onChanged, onDeleted }: { client: ClientDetail; on
                         {task.result && <div className="small" style={{ marginTop: 2 }}>{task.result}</div>}
                       </div>
                       {!task.doneAt && can('tasks.manage') && (
-                        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setTaskOpen({ task })} aria-label={t('common.edit')}>
+                        <button className="btn btn-ghost btn-icon btn-sm" onClick={() => ensure(() => setTaskOpen({ task }))} aria-label={t('common.edit')}>
                           <Pencil size={16} />
                         </button>
                       )}

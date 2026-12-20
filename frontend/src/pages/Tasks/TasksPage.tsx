@@ -7,6 +7,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useReference } from '../../hooks/useReference';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useClientCard } from '../../hooks/useClientCard';
+import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { Chips } from '../../components/ui/Form';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -27,6 +28,7 @@ export default function TasksPage() {
   const toast = useToast();
   const { can } = usePermissions();
   const card = useClientCard();
+  const { ensure } = useShift();
   const { activeTaskTypes, sellers } = useReference();
   const [params, setParams] = useSearchParams();
   const initial = params.get('status') as Status | null;
@@ -106,7 +108,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       className="task-check"
-                      onClick={() => (task.doneAt ? reopen(task) : setCompleting(task))}
+                      onClick={() => ensure(() => (task.doneAt ? reopen(task) : setCompleting(task)))}
                       aria-label={task.doneAt ? t('task.reopen') : t('task.markDone')}
                       title={task.doneAt ? t('task.reopen') : t('task.markDone')}
                     >
@@ -137,7 +139,7 @@ export default function TasksPage() {
                       </a>
                     )}
                     {task.doneAt && (
-                      <button className="btn btn-ghost btn-icon btn-sm" onClick={() => reopen(task)} aria-label={t('task.reopen')} title={t('task.reopen')}>
+                      <button className="btn btn-ghost btn-icon btn-sm" onClick={() => ensure(() => reopen(task))} aria-label={t('task.reopen')} title={t('task.reopen')}>
                         <RotateCcw size={16} />
                       </button>
                     )}

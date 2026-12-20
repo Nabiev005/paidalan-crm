@@ -1,13 +1,16 @@
 import { api } from './api';
 import type {
+  ActiveShift,
   AnalyticsData,
   AuditEntry,
   BaseList,
   CashMovement,
   ContactOutcome,
+  CurrentShift,
   JournalItem,
   Shift,
   ShiftRow,
+  StaffHours,
   SummaryData,
   Board,
   ClientDetail,
@@ -104,11 +107,15 @@ export const baseApi = {
 };
 
 export const cashApi = {
-  current: () => get<{ shift: Shift | null; lastCash: number | null }>('/cash/current'),
+  current: () => get<CurrentShift>('/cash/current'),
+  /** Азыр сменада тургандар (админ) */
+  active: () => get<ActiveShift[]>('/cash/active'),
+  /** Ким канча убакыт иштеди (админ) */
+  hours: (p: Params) => get<StaffHours[]>('/cash/hours', p),
   shifts: (p: Params) => get<Paged<ShiftRow>>('/cash/shifts', p),
   shift: (id: string) => get<Shift>(`/cash/shifts/${id}`),
   open: (body: { openingCash: number; note?: string | null }) => post<Shift>('/cash/open', body),
-  close: (body: { countedCash: number; note?: string | null }) => post<Shift>('/cash/close', body),
+  close: (body: { countedCash: number; note?: string | null; shiftId?: string }) => post<Shift>('/cash/close', body),
   addMovement: (body: { kind: 'INCOME' | 'EXPENSE'; amount: number; note: string }) => post<CashMovement>('/cash/movements', body),
   removeMovement: (id: string) => del(`/cash/movements/${id}`),
 };

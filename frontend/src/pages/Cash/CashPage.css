@@ -67,7 +67,7 @@
   color: var(--color-warning);
 }
 
-/* Нөөмөттө болгондор */
+/* Сменада болгондор */
 .cash-feed-head {
   flex-wrap: wrap;
 }
@@ -134,9 +134,34 @@
 
 .cash-open {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-8);
-  padding: var(--space-8);
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 520px;
+  padding: var(--space-6);
+}
+.cash-worked {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+.cash-person {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cash-person:hover .cash-feed-title {
+  color: var(--color-brand-text);
+}
+.cash-filter {
+  flex-wrap: wrap;
 }
 .cash-diff {
   padding: var(--space-3) var(--space-4);
@@ -162,10 +187,8 @@
   }
 }
 @media (max-width: 700px) {
-  .cash-open {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    padding: var(--space-5);
+  .cash-feed li {
+    flex-wrap: wrap;
   }
   .cash-total strong {
     font-size: 28px;

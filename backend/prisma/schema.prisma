@@ -246,7 +246,7 @@ model Purchase {
   note          String?
   purchasedAt   DateTime   @default(now())
   createdAt     DateTime   @default(now())
-  /// Сатуу жазылганда ачык турган касса нөөмөтү
+  /// Сатуу жазылганда ачык турган смена
   shiftId       String?
   shift         CashShift? @relation(fields: [shiftId], references: [id])
 
@@ -256,7 +256,7 @@ model Purchase {
   @@index([shiftId])
 }
 
-/// Касса нөөмөтү. Бир убакта бир гана ачык нөөмөт болот (базада жарым-жартылай уникалдуу индекс бар)
+/// Кызматкердин сменасы. Бир адамда бир гана ачык смена болот (базадагы CashShift_one_open_per_user индекси)
 model CashShift {
   id           String    @id @default(cuid())
   number       Int       @unique @default(autoincrement())

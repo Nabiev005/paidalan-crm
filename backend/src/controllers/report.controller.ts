@@ -30,8 +30,7 @@ export async function analytics(req: Request, res: Response) {
 }
 
 export async function summary(req: Request, res: Response) {
-  const { preset, range } = parseRange(req);
-  res.json(await service.summary(preset, range));
+  res.json(await service.summary(parseRange(req).range));
 }
 
 const H = {

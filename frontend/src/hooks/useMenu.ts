@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banknote, BarChart3, BookUser, Columns3, FileText, FileBarChart, LayoutDashboard, ListChecks, Settings, ShoppingBag, UserCog, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookUser, Clock3, Columns3, FileText, FileBarChart, LayoutDashboard, ListChecks, Settings, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { useAuth } from './useAuth';
 import { useReference } from './useReference';
 import type { MenuItemConfig, Permission, Role } from '../utils/types';
@@ -23,8 +23,8 @@ export interface MenuPage {
   /** Админ тандаган ролдор */
   roles: Role[];
   hidden: boolean;
-  /** Админден жашырууга болбойт */
-  locked: boolean;
+  /** Бул ролдордон жашырууга болбойт (бош болсо, эркин жашырылат) */
+  lockedRoles: Role[];
   kind: 'builtin' | 'pipeline' | 'report';
   /** pipeline:<id> же report:<id> үчүн */
   refId?: string;
@@ -48,15 +48,15 @@ const BUILTIN: { key: string; path: string; icon: LucideIcon; perm: Permission }
   { key: 'dashboard', path: '/', icon: LayoutDashboard, perm: 'dashboard.view' },
   { key: 'clients', path: '/clients', icon: Users, perm: 'clients.view' },
   { key: 'base', path: '/base', icon: BookUser, perm: 'base.view' },
-  { key: 'purchased', path: '/purchased', icon: ShoppingBag, perm: 'purchases.view' },
-  { key: 'cash', path: '/cash', icon: Banknote, perm: 'cash.manage' },
+  { key: 'cash', path: '/cash', icon: Clock3, perm: 'cash.manage' },
   { key: 'tasks', path: '/tasks', icon: ListChecks, perm: 'tasks.view' },
   { key: 'summary', path: '/summary', icon: FileText, perm: 'reports.view' },
   { key: 'reports', path: '/reports', icon: BarChart3, perm: 'reports.view' },
   { key: 'users', path: '/users', icon: UserCog, perm: 'users.manage' },
   { key: 'settings', path: '/settings', icon: Settings, perm: 'settings.manage' },
 ];
-const LOCKED = ['users', 'settings'];
+/** backend/src/config/layout.ts'теги LOCKED_PAGES менен бирдей. Сменаны ачпай туруп сатуучу иштей албайт */
+const LOCKED: Record<string, Role[]> = { users: ['ADMIN'], settings: ['ADMIN'], cash: ['ADMIN', 'SELLER'] };
 
 /** Бардык беттер, админдин жөндөөсү колдонулган абалда (иретке салынган) */
 export function useMenuPages(): MenuPage[] {
@@ -68,7 +68,7 @@ export function useMenuPages(): MenuPage[] {
       base: { key: string; path: string; icon: LucideIcon; perm: Permission; defaultLabel: string; kind: MenuPage['kind']; refId?: string },
     ): MenuPage => {
       const allowedRoles = PERM_ROLES[base.perm] ?? ['ADMIN'];
-      return { ...base, label: base.defaultLabel, allowedRoles, roles: allowedRoles, hidden: false, locked: LOCKED.includes(base.key) };
+      return { ...base, label: base.defaultLabel, allowedRoles, roles: allowedRoles, hidden: false, lockedRoles: LOCKED[base.key] ?? [] };
     };
     // Демейки ирет: башкы бет, воронкалар, кардарлар..., анализ, отчет беттери, колдонуучулар, жөндөөлөр
     const defaults: MenuPage[] = [];
@@ -101,8 +101,8 @@ export function applyConfig(defaults: MenuPage[], config: MenuItemConfig[] | nul
     result.push({
       ...page,
       label: c.label?.trim() || page.defaultLabel,
-      hidden: page.locked ? false : c.hidden,
-      roles: page.locked && !roles.includes('ADMIN') ? ['ADMIN', ...roles] : roles,
+      hidden: page.lockedRoles.length ? false : c.hidden,
+      roles: [...page.lockedRoles.filter((r) => !roles.includes(r)), ...roles],
     });
     byKey.delete(c.key);
   }

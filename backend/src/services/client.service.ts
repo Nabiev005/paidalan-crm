@@ -117,6 +117,20 @@ async function autoOwner(tx: Tx): Promise<string | null> {
 
 // ───────────── Тизме, такта, карточка ─────────────
 
+/**
+ * Ачык кардар эки абалда болот: «карала элек» — биринчи кадамда турат жана бир да сүйлөшүү жазылган эмес;
+ * «процессте» — калган ачык кардарлардын баары.
+ */
+export async function untouchedWhere(): Promise<Prisma.ClientWhereInput> {
+  const stages = await prisma.pipelineStage.findMany({
+    where: { kind: 'OPEN', isActive: true },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    distinct: ['pipelineId'],
+    select: { id: true },
+  });
+  return { stageId: { in: stages.map((s) => s.id) }, lastContactAt: null };
+}
+
 export async function listClients(query: z.infer<typeof clientListSchema>, actor: Actor) {
   const { page, pageSize, q, pipelineId, stageId, sourceId, ownerId, createdById, kind, sort, preset, from, to } = query;
   const and: Prisma.ClientWhereInput[] = [{ deletedAt: null }, scopeWhere(clientScope(actor)), searchWhere(q)];
@@ -125,15 +139,22 @@ export async function listClients(query: z.infer<typeof clientListSchema>, actor
   if (sourceId) and.push({ sourceId });
   if (ownerId) and.push({ ownerId: ownerId === 'none' ? null : ownerId });
   if (createdById) and.push({ createdById });
-  if (kind) and.push({ stage: { kind } });
   if (preset) {
     const range = resolveRange(preset, from, to);
     and.push({ createdAt: { gte: range.start, lt: range.end } });
   }
-  const where: Prisma.ClientWhereInput = { AND: and };
+  const untouched = await untouchedWhere();
+  const kindWhere: Record<NonNullable<typeof kind>, Prisma.ClientWhereInput> = {
+    NEW: untouched,
+    PROCESS: { stage: { kind: 'OPEN' }, NOT: untouched },
+    WON: { stage: { kind: 'WON' } },
+    LOST: { stage: { kind: 'LOST' } },
+  };
+  const where: Prisma.ClientWhereInput = { AND: kind ? [...and, kindWhere[kind]] : and };
+  const countOf = (k: NonNullable<typeof kind>) => prisma.client.count({ where: { AND: [...and, kindWhere[k]] } });
   const orderBy: Prisma.ClientOrderByWithRelationInput = sort === 'name' ? { name: 'asc' } : { [sort]: 'desc' };
 
-  const [items, total, byKind] = await Promise.all([
+  const [items, total, NEW, PROCESS, WON, LOST] = await Promise.all([
     prisma.client.findMany({
       where,
       include: {
@@ -147,14 +168,13 @@ export async function listClients(query: z.infer<typeof clientListSchema>, actor
     }),
     prisma.client.count({ where }),
     // Чиптердеги сандар үчүн (kind чыпкасысыз)
-    prisma.client.findMany({
-      where: { AND: and.filter((c) => !('stage' in c)) },
-      select: { stage: { select: { kind: true } } },
-    }),
+    countOf('NEW'),
+    countOf('PROCESS'),
+    countOf('WON'),
+    countOf('LOST'),
   ]);
 
-  const counts = { ALL: byKind.length, OPEN: 0, WON: 0, LOST: 0 };
-  for (const c of byKind) counts[c.stage.kind] += 1;
+  const counts = { ALL: NEW + PROCESS + WON + LOST, NEW, PROCESS, WON, LOST };
 
   return {
     items: items.map(({ tasks, _count, ...c }) => ({ ...c, nextTask: tasks[0] ?? null, purchaseCount: _count.purchases })),
@@ -327,7 +347,7 @@ export async function updateClient(id: string, data: z.infer<typeof clientUpdate
 async function insertPurchase(tx: Tx, clientId: string, sellerId: string, p: z.infer<typeof purchaseInputSchema>, actorId: string) {
   const purchasedAt = p.purchasedAt ? addDays(parseLocalDate(p.purchasedAt), 0) : new Date();
   const purchase = await tx.purchase.create({
-    data: { clientId, sellerId, product: p.product, amount: p.amount, paymentMethod: p.paymentMethod, note: p.note, purchasedAt, shiftId: await linkToOpenShift(tx, purchasedAt) },
+    data: { clientId, sellerId, product: p.product, amount: p.amount, paymentMethod: p.paymentMethod, note: p.note, purchasedAt, shiftId: await linkToOpenShift(tx, purchasedAt, actorId, sellerId) },
   });
   await logActivity(tx, clientId, actorId, 'PURCHASE', p.product, { amount: p.amount, purchaseId: purchase.id });
   return purchase;

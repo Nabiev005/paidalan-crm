@@ -148,3 +148,13 @@ body {
     backdrop-filter: saturate(1.6) blur(24px);
   }
 }
+
+/* Кагазга фондогу жарык түшпөсүн */
+@media print {
+  html {
+    background: none;
+  }
+  body::before {
+    display: none;
+  }
+}

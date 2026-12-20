@@ -12,12 +12,12 @@ const page = (key: string, extra: Partial<MenuPage> = {}): MenuPage => ({
   allowedRoles: ['ADMIN', 'SELLER'],
   roles: ['ADMIN', 'SELLER'],
   hidden: false,
-  locked: false,
+  lockedRoles: [],
   kind: 'builtin',
   ...extra,
 });
 
-const defaults = [page('dashboard'), page('pipeline:a', { kind: 'pipeline' }), page('clients'), page('settings', { locked: true, allowedRoles: ['ADMIN'], roles: ['ADMIN'] })];
+const defaults = [page('dashboard'), page('pipeline:a', { kind: 'pipeline' }), page('clients'), page('settings', { lockedRoles: ['ADMIN'], allowedRoles: ['ADMIN'], roles: ['ADMIN'] })];
 
 describe('applyConfig', () => {
   it('жөндөө жок болсо демейки тизме калат', () => {

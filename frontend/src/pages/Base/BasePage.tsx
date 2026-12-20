@@ -8,6 +8,7 @@ import { useClientCard } from '../../hooks/useClientCard';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useReference } from '../../hooks/useReference';
+import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { ContactModal } from '../../components/client/ContactModal';
 import { TimelineItem } from '../../components/client/ClientDrawer';
@@ -94,6 +95,7 @@ function Clients() {
   const [sourceId, setSourceId] = useState('');
   const [page, setPage] = useState(1);
   const [contact, setContact] = useState<BaseClient | null>(null);
+  const { ensure } = useShift();
   const query = useDebounce(q, 300);
 
   useEffect(() => setPage(1), [status, query, ownerId, sourceId]);
@@ -145,7 +147,7 @@ function Clients() {
           className="btn btn-soft btn-sm"
           onClick={(e) => {
             e.stopPropagation();
-            setContact(c);
+            ensure(() => setContact(c));
           }}
         >
           <PhoneCall size={16} /> {t('base.write')}

@@ -9,6 +9,7 @@ import { useReference } from '../../hooks/useReference';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientCard } from '../../hooks/useClientCard';
+import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { Chips } from '../../components/ui/Form';
 import { DataTable, type Column } from '../../components/ui/DataTable';
@@ -17,10 +18,10 @@ import { KpiCard } from '../../components/ui/KpiCard';
 import { ClientFormModal } from '../../components/client/ClientFormModal';
 import { formatFieldValue } from '../../components/client/FieldInput';
 import { formatDate, formatDateTime, formatNumber, formatPhone } from '../../utils/format';
-import type { ClientListItem, RangePreset, StageKind } from '../../utils/types';
+import type { ClientListItem, RangePreset, WorkState } from '../../utils/types';
 import './ClientsPage.css';
 
-type KindFilter = 'ALL' | StageKind;
+type KindFilter = 'ALL' | WorkState;
 const PAGE_SIZE = 25;
 
 export default function ClientsPage() {
@@ -29,6 +30,7 @@ export default function ClientsPage() {
   const { user } = useAuth();
   const { can } = usePermissions();
   const card = useClientCard();
+  const { ensure } = useShift();
   const { activeStages, activePipelines, stagesOf, activeSources, activeFields, sellers } = useReference();
   const isRegistrar = user?.role === 'REGISTRAR';
 
@@ -125,7 +127,7 @@ export default function ClientsPage() {
             </button>
           )}
           {can('clients.create') && (
-            <button className="btn btn-primary" onClick={() => setNewOpen(true)}>
+            <button className="btn btn-primary" onClick={() => ensure(() => setNewOpen(true))}>
               <UserPlus size={18} /> {t('nav.newClient')}
             </button>
           )}
@@ -145,7 +147,7 @@ export default function ClientsPage() {
             <Chips
               value={kind}
               onChange={setKind}
-              options={(['ALL', 'OPEN', 'WON', 'LOST'] as const).map((k) => ({ value: k, label: t(`clients.kind.${k}`), count: data?.counts[k] }))}
+              options={(['ALL', 'NEW', 'PROCESS', 'WON', 'LOST'] as const).map((k) => ({ value: k, label: t(`clients.kind.${k}`), count: data?.counts[k] }))}
             />
           )}
           <div className="toolbar" style={{ flexWrap: 'wrap' }}>

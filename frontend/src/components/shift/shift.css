@@ -1,0 +1,58 @@
+.shift-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+.shift-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.shift-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-weight: var(--font-weight-medium);
+}
+.shift-banner > svg {
+  flex-shrink: 0;
+}
+.shift-banner > .grow {
+  min-width: 200px;
+}
+.shift-short {
+  display: none;
+}
+/* Телефондо тилке тар: «3:20» */
+@media (max-width: 600px) {
+  .shift-chip {
+    padding: 0 var(--space-2);
+  }
+  .shift-long {
+    display: none;
+  }
+  .shift-short {
+    display: inline;
+  }
+}
+@media print {
+  .shift-banner {
+    display: none;
+  }
+}

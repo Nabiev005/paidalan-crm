@@ -22,6 +22,14 @@ export function parseSom(input: string | number): number {
   return Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
 
+/** Талаа бош болсо, «0» деп эсептебейбиз: акча саналганын адам өзү жазышы керек */
+export const typedSom = (v: string) => (v.trim() ? parseSom(v) : NaN);
+
+/** Эки убакыттын ортосу, мүнөт менен */
+export function minutesBetween(from: string | Date, to: string | Date | number): number {
+  return Math.max(0, Math.floor((new Date(to).getTime() - new Date(from).getTime()) / 60_000));
+}
+
 /** Тыйын → инпут үчүн сом сабы */
 export function toSomInput(tyiyn: number | null | undefined): string {
   if (!tyiyn) return '';

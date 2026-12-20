@@ -33,7 +33,7 @@ export const clientListSchema = pagination.merge(rangeQuery.partial()).extend({
   /** сатуучунун id'си же "none" — бекитилбегендер */
   ownerId: id.optional(),
   createdById: id.optional(),
-  kind: z.enum(['OPEN', 'WON', 'LOST']).optional(),
+  kind: z.enum(['NEW', 'PROCESS', 'WON', 'LOST']).optional(),
   sort: z.enum(['createdAt', 'updatedAt', 'name']).default('createdAt'),
 });
 

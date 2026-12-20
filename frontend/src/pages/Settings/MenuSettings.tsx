@@ -126,7 +126,7 @@ export function MenuSettings({ onAddPipeline }: { onAddPipeline: () => void }) {
                 />
                 <div className="menu-roles" role="group" aria-label={t('settings.menuRoles')}>
                   {ROLES.filter((r) => row.allowedRoles.includes(r)).map((role) => {
-                    const locked = row.locked && role === 'ADMIN';
+                    const locked = row.lockedRoles.includes(role);
                     const on = row.roles.includes(role);
                     return (
                       <label key={role} className={`${on ? 'on' : ''} ${locked ? 'locked' : ''}`} title={locked ? t('settings.menuLocked') : undefined}>
@@ -136,7 +136,7 @@ export function MenuSettings({ onAddPipeline }: { onAddPipeline: () => void }) {
                     );
                   })}
                 </div>
-                {row.locked ? (
+                {row.lockedRoles.length ? (
                   <span className="btn btn-ghost btn-icon btn-sm" title={t('settings.menuLocked')} aria-label={t('settings.menuLocked')}>
                     <Lock size={16} />
                   </span>

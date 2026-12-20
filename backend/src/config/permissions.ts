@@ -15,7 +15,7 @@ export const PERMISSIONS = [
   'tasks.view',
   'tasks.manage',
   'base.view', // база: ар бир кардар менен эмне болгону
-  'cash.manage', // касса нөөмөтүн ачуу, жабуу, кирим-чыгым
+  'cash.manage', // сменаны ачуу, жабуу, кирим-чыгым
   'reports.view', // сатуучулар боюнча талдоо
   'settings.manage', // этаптар, булактар, талаалар, тапшырма түрлөрү, дүкөн
   'users.manage',

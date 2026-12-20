@@ -7,8 +7,10 @@ import { Logo, Sidebar } from '../ui/Sidebar';
 import { ClientCardProvider, useClientCard } from '../../hooks/useClientCard';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermissions } from '../../hooks/usePermissions';
+import { ShiftProvider, useShift } from '../../hooks/useShift';
 import { useTheme } from '../../hooks/useTheme';
 import { ClientFormModal } from '../client/ClientFormModal';
+import { ShiftBanner, ShiftChip } from '../shift/ShiftStatus';
 import { NotificationBell } from './NotificationBell';
 import './layout.css';
 
@@ -22,12 +24,14 @@ export function AppLayout() {
       return !c;
     });
   return (
+    <ShiftProvider>
     <ClientCardProvider>
       <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
         <Sidebar open={open} collapsed={collapsed} onClose={() => setOpen(false)} />
         <div className="app-main">
           <Topbar onMenu={() => setOpen(true)} collapsed={collapsed} onCollapse={toggleCollapsed} />
           <main className="app-content">
+            <ShiftBanner />
             {/* Жаңы бет жүктөлүп жатканда меню ордунда калат */}
             <Suspense fallback={<Loader />}>
               <Outlet />
@@ -36,6 +40,7 @@ export function AppLayout() {
         </div>
       </div>
     </ClientCardProvider>
+    </ShiftProvider>
   );
 }
 
@@ -45,6 +50,7 @@ function Topbar({ onMenu, collapsed, onCollapse }: { onMenu: () => void; collaps
   const { user } = useAuth();
   const { can } = usePermissions();
   const card = useClientCard();
+  const { ensure } = useShift();
   const { theme, toggle } = useTheme();
   const [newOpen, setNewOpen] = useState(false);
   // Воронканын бетинде турса, жаңы кардар ошол воронкага түшөт
@@ -68,6 +74,7 @@ function Topbar({ onMenu, collapsed, onCollapse }: { onMenu: () => void; collaps
         <Logo compact />
       </div>
       <div className="grow" />
+      <ShiftChip />
       <Link to="/guide" className="btn btn-ghost btn-icon" title={t('landing.guide')} aria-label={t('landing.guide')}>
         <BookOpen size={20} />
       </Link>
@@ -81,7 +88,7 @@ function Topbar({ onMenu, collapsed, onCollapse }: { onMenu: () => void; collaps
       </button>
       <NotificationBell />
       {can('clients.create') && (
-        <button className="btn btn-primary topbar-new" onClick={() => setNewOpen(true)} title={t('nav.newClient')}>
+        <button className="btn btn-primary topbar-new" onClick={() => ensure(() => setNewOpen(true))} title={t('nav.newClient')}>
           <UserPlus size={18} />
           <span>{t('nav.newClient')}</span>
         </button>

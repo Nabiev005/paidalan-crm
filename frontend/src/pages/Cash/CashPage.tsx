@@ -1,26 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Lock, Receipt, Trash2, Unlock } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Lock, Receipt, Trash2, Unlock, UserRound } from 'lucide-react';
 import { cashApi } from '../../services';
 import { useAsync } from '../../hooks/useAsync';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientCard } from '../../hooks/useClientCard';
+import { useMenuPages } from '../../hooks/useMenu';
+import { useReference } from '../../hooks/useReference';
+import { useNow, useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
+import { PeriodPicker, rangeReady } from '../../components/PeriodPicker';
+import { OpenShiftForm } from '../../components/shift/OpenShiftForm';
+import { Duration } from '../../components/shift/ShiftStatus';
 import { DataTable, type Column } from '../../components/ui/DataTable';
 import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Field, MoneyInput } from '../../components/ui/Form';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { formatDate, formatDateTime, formatMoney, formatTime, parseSom, toSomInput } from '../../utils/format';
-import type { CashMovement, Shift, ShiftRow } from '../../utils/types';
+import { formatDate, formatDateTime, formatMoney, formatTime, minutesBetween, typedSom } from '../../utils/format';
+import type { ActiveShift, CashMovement, RangeParams, Shift, ShiftRow } from '../../utils/types';
 import './CashPage.css';
 
 const PAGE_SIZE = 15;
 const QUICK = { EXPENSE: ['delivery', 'household', 'salary', 'owner'], INCOME: ['change', 'debt'] } as const;
-
-/** Талаа бош болсо, «0» деп эсептебейбиз: акча саналганын адам өзү жазышы керек */
-const typedSom = (v: string) => (v.trim() ? parseSom(v) : NaN);
 
 export default function CashPage() {
   const { t } = useTranslation();
@@ -29,13 +32,29 @@ export default function CashPage() {
   const [page, setPage] = useState(1);
   const [version, setVersion] = useState(0);
   const [movement, setMovement] = useState<'INCOME' | 'EXPENSE' | null>(null);
-  const [closing, setClosing] = useState(false);
+  const [closing, setClosing] = useState<ActiveShift | null>(null);
   const [removing, setRemoving] = useState<CashMovement | null>(null);
   const [viewId, setViewId] = useState<string | null>(null);
-  const { data, loading } = useAsync(() => cashApi.current(), [version, card.version]);
-  const history = useAsync(() => cashApi.shifts({ page, pageSize: PAGE_SIZE }), [page, version]);
+  const { user } = useAuth();
+  const { sellers } = useReference();
+  const { shift, last, loaded, reload: reloadShift, openDialog } = useShift();
+  const now = useNow();
+  const label = useMenuPages().find((p) => p.key === 'cash')?.label;
+  const isAdmin = user?.role === 'ADMIN';
+  const [range, setRange] = useState<RangeParams>({ preset: 'month' });
+  const [userId, setUserId] = useState('');
+  const filter = { ...range, userId };
+  const deps = [range.preset, range.from, range.to, userId, version, shift?.id];
+  const active = useAsync(() => (isAdmin ? cashApi.active() : Promise.resolve(null)), [isAdmin, version, shift?.id, card.version]);
+  const hours = useAsync(() => (isAdmin && rangeReady(range) ? cashApi.hours(filter) : Promise.resolve(null)), deps);
+  const history = useAsync(() => (rangeReady(range) ? cashApi.shifts({ ...filter, page, pageSize: PAGE_SIZE }) : Promise.resolve(null)), [...deps, page]);
   const reload = () => setVersion((v) => v + 1);
-  const shift = data?.shift ?? null;
+
+  // Кардардын картасынан сатуу жазылса же ушул жерден бир нерсе өзгөрсө, сменанын эсеби жаңырат
+  useEffect(() => {
+    reloadShift();
+  }, [version, card.version, reloadShift]);
+  useEffect(() => setPage(1), [range, userId]);
 
   const remove = async () => {
     if (!removing) return;
@@ -62,6 +81,7 @@ export default function CashPage() {
         </div>
       ),
     },
+    { key: 'worked', header: t('cash.cols.worked'), render: (s) => <Duration minutes={minutesBetween(s.openedAt, s.closedAt!)} /> },
     { key: 'staff', header: t('cash.cols.staff'), render: (s) => (s.closedBy && s.closedBy.id !== s.openedBy.id ? `${s.openedBy.name} / ${s.closedBy.name}` : s.openedBy.name) },
     { key: 'expected', header: t('cash.cols.expected'), align: 'right', render: (s) => <span className="num">{formatMoney(s.expectedCash)}</span> },
     { key: 'counted', header: t('cash.cols.counted'), align: 'right', render: (s) => <strong className="num">{formatMoney(s.countedCash)}</strong> },
@@ -73,18 +93,59 @@ export default function CashPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1>{t('cash.title')}</h1>
-          <p className="page-subtitle">{t('cash.subtitle')}</p>
+          <h1>{label ?? t('cash.title')}</h1>
+          <p className="page-subtitle">{t(isAdmin ? 'cash.subtitleAdmin' : 'cash.subtitle')}</p>
         </div>
+        {isAdmin && loaded && !shift && (
+          <button className="btn btn-secondary" onClick={openDialog}>
+            <Unlock size={18} /> {t('cash.openMine')}
+          </button>
+        )}
       </div>
 
-      {!data ? (
-        loading && <Skeleton height={120} count={2} />
+      {isAdmin && (
+        <section className="card">
+          <div className="card-header">
+            <span className="card-title">{t('cash.active')}</span>
+          </div>
+          <div className="card-body">
+            {!active.data ? (
+              <Skeleton height={48} count={2} />
+            ) : active.data.length ? (
+              <ul className="cash-feed">
+                {active.data.map((s) => (
+                  <li key={s.id}>
+                    <span className="cash-icon in">
+                      <UserRound size={18} />
+                    </span>
+                    <button type="button" className="grow cash-person" onClick={() => setViewId(s.id)}>
+                      <span className="cash-feed-title">{s.openedBy.name}</span>
+                      <span className="small muted">{t('cash.since', { time: formatDate(s.openedAt) === formatDate(new Date(now)) ? formatTime(s.openedAt) : formatDateTime(s.openedAt) })}</span>
+                    </button>
+                    <div className="cash-feed-sum">
+                      <Duration minutes={minutesBetween(s.openedAt, now)} />
+                      <span className="small muted">{t('cash.inCashNow', { amount: formatMoney(s.totals.expected) })}</span>
+                    </div>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setClosing(s)}>
+                      <Lock size={16} /> {t('cash.close')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">{t('cash.activeEmpty')}</p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {!loaded ? (
+        <Skeleton height={120} count={2} />
       ) : shift ? (
         <div className="cash-grid">
           <section className="card cash-ledger">
             <ShiftLedger shift={shift} />
-            <button className="btn btn-primary btn-block" onClick={() => setClosing(true)}>
+            <button className="btn btn-primary btn-block" onClick={() => setClosing(shift)}>
               <Lock size={18} /> {t('cash.close')}
             </button>
           </section>
@@ -106,7 +167,58 @@ export default function CashPage() {
           </section>
         </div>
       ) : (
-        <OpenShift lastCash={data.lastCash} onDone={reload} />
+        !isAdmin && (
+          <section className="card cash-open">
+            <h2>{t('cash.openTitle')}</h2>
+            <OpenShiftForm last={last} onDone={reload} />
+          </section>
+        )
+      )}
+
+      <div className="toolbar cash-filter">
+        <PeriodPicker value={range} onChange={setRange} />
+        {isAdmin && (
+          <select className="select" style={{ width: 220 }} value={userId} onChange={(e) => setUserId(e.target.value)} aria-label={t('cash.cols.staff')}>
+            <option value="">{t('base.allStaff')}</option>
+            {sellers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {isAdmin && (
+        <section className="card">
+          <div className="card-header">
+            <span className="card-title">{t('cash.hours')}</span>
+          </div>
+          <div className="card-body">
+            {!hours.data ? (
+              hours.loading && <Skeleton height={48} count={2} />
+            ) : hours.data.length ? (
+              <ul className="cash-feed">
+                {hours.data.map((h) => (
+                  <li key={h.id}>
+                    <div className="grow">
+                      <div className="cash-feed-title">{h.name}</div>
+                      <div className="small muted">
+                        {t('cash.shiftCount', { count: h.shifts })}
+                        {h.working && `, ${t('cash.workingNow')}`}
+                      </div>
+                    </div>
+                    <strong>
+                      <Duration minutes={h.minutes} />
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">{t('cash.hoursEmpty')}</p>
+            )}
+          </div>
+        </section>
       )}
 
       <section className="card">
@@ -128,7 +240,7 @@ export default function CashPage() {
       </section>
 
       <MovementModal kind={movement} onClose={() => setMovement(null)} onDone={reload} />
-      {closing && shift && <CloseModal shift={shift} onClose={() => setClosing(false)} onDone={reload} />}
+      {closing && <CloseModal shift={closing} own={closing.openedBy.id === user?.id} onClose={() => setClosing(null)} onDone={reload} />}
       <ConfirmDialog
         open={!!removing}
         onClose={() => setRemoving(null)}
@@ -150,6 +262,7 @@ function Difference({ value }: { value: number }) {
 /** Кассанын чеги: башындагы акча, кошулганы, алынганы жана акырында канча болушу керек */
 function ShiftLedger({ shift }: { shift: Shift }) {
   const { t } = useTranslation();
+  const now = useNow();
   const s = shift.totals;
   const stale = !shift.closedAt && formatDate(shift.openedAt) !== formatDate(new Date());
   return (
@@ -157,6 +270,10 @@ function ShiftLedger({ shift }: { shift: Shift }) {
       <div>
         <h2>{t('cash.shift', { number: shift.number })}</h2>
         <p className="small muted">{t('cash.openedBy', { name: shift.openedBy.name, time: formatDateTime(shift.openedAt) })}</p>
+        <p className="cash-worked">
+          <span className="small muted">{t('cash.cols.worked')}: </span>
+          <Duration minutes={minutesBetween(shift.openedAt, shift.closedAt ?? now)} />
+        </p>
       </div>
       {stale && (
         <div className="cash-warn">
@@ -252,55 +369,6 @@ function ShiftFeed({ shift, onClient, onRemove }: { shift: Shift; onClient: (id:
   );
 }
 
-function OpenShift({ lastCash, onDone }: { lastCash: number | null; onDone: () => void }) {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const [amount, setAmount] = useState('');
-  const [showErrors, setShowErrors] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const value = typedSom(amount);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setShowErrors(true);
-    if (!Number.isFinite(value)) return;
-    setSaving(true);
-    try {
-      await cashApi.open({ openingCash: value });
-      toast.success(t('cash.opened'));
-    } catch (err) {
-      toast.error(err);
-    } finally {
-      setSaving(false);
-      onDone();
-    }
-  };
-
-  return (
-    <form className="card cash-open" onSubmit={submit}>
-      <div>
-        <h2>{t('cash.openTitle')}</h2>
-        <p className="muted" style={{ marginTop: 6 }}>
-          {t('cash.openText')}
-        </p>
-      </div>
-      <div className="stack">
-        <Field label={t('cash.openingCash')} error={showErrors && !Number.isFinite(value) ? t('errors.required') : undefined}>
-          <MoneyInput value={amount} onChange={setAmount} placeholder="0" />
-        </Field>
-        {lastCash !== null && (
-          <button type="button" className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => setAmount(toSomInput(lastCash) || '0')}>
-            {t('cash.lastCash', { amount: formatMoney(lastCash) })}
-          </button>
-        )}
-        <button className="btn btn-primary" disabled={saving}>
-          <Unlock size={18} /> {t('cash.open')}
-        </button>
-      </div>
-    </form>
-  );
-}
-
 function MovementModal({ kind, onClose, onDone }: { kind: 'INCOME' | 'EXPENSE' | null; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -374,8 +442,8 @@ function MovementModal({ kind, onClose, onDone }: { kind: 'INCOME' | 'EXPENSE' |
   );
 }
 
-/** Нөөмөттү жабуу: саналган акча эсеп менен дароо салыштырылат */
-function CloseModal({ shift, onClose, onDone }: { shift: Shift; onClose: () => void; onDone: () => void }) {
+/** Сменаны жабуу: саналган акча эсеп менен дароо салыштырылат */
+function CloseModal({ shift, own, onClose, onDone }: { shift: ActiveShift; own: boolean; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();
   const [amount, setAmount] = useState('');
@@ -390,7 +458,7 @@ function CloseModal({ shift, onClose, onDone }: { shift: Shift; onClose: () => v
     if (diff === null || (diff !== 0 && !note.trim())) return;
     setSaving(true);
     try {
-      await cashApi.close({ countedCash: counted, note: note.trim() || null });
+      await cashApi.close({ countedCash: counted, note: note.trim() || null, shiftId: shift.id });
       toast.success(t('cash.closed'));
       onClose();
     } catch (e) {
@@ -407,7 +475,7 @@ function CloseModal({ shift, onClose, onDone }: { shift: Shift; onClose: () => v
       open
       onClose={onClose}
       width={480}
-      title={t('cash.close')}
+      title={own ? t('cash.close') : t('cash.closeOf', { name: shift.openedBy.name })}
       footer={
         <>
           <button className="btn btn-secondary" onClick={onClose}>
@@ -449,7 +517,7 @@ function ShiftDrawer({ id, onClose, onClient }: { id: string | null; onClose: ()
       open={!!id}
       onClose={onClose}
       title={t('cash.title')}
-      subtitle={shift?.closedAt && `${formatDateTime(shift.openedAt)} – ${formatDateTime(shift.closedAt)}`}
+      subtitle={shift && (shift.closedAt ? `${formatDateTime(shift.openedAt)} – ${formatDateTime(shift.closedAt)}` : t('cash.since', { time: formatDateTime(shift.openedAt) }))}
     >
       {!shift ? (
         <Skeleton height={20} count={6} />

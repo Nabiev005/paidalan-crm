@@ -56,6 +56,13 @@ export function setAuthLostHandler(fn: () => void) {
   onAuthLost = fn;
 }
 
+/** Сервер «адегенде сменаны ачыңыз» десе, сменаны ачуу терезеси чыгат (hooks/useShift.tsx) */
+let onShiftRequired: (() => void) | null = null;
+
+export function setShiftRequiredHandler(fn: (() => void) | null) {
+  onShiftRequired = fn;
+}
+
 async function refreshAccessToken(): Promise<string> {
   const refreshToken = tokenStore.refresh;
   if (!refreshToken) throw new Error('no refresh token');
@@ -83,6 +90,7 @@ api.interceptors.response.use(
         onAuthLost?.();
       }
     }
+    if ((error.response?.data as ApiErrorBody | undefined)?.error?.code === 'shift.required') onShiftRequired?.();
     return Promise.reject(error);
   },
 );
