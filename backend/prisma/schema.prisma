@@ -354,7 +354,7 @@ model AuditLog {
 model TelegramRecipient {
   id            String    @id @default(cuid())
   name          String
-  lang          String    @default("ky")
+  lang          String    @default("ru")
   /// Бир жолку шилтеменин коду: байлангандан кийин өчөт
   linkCode      String?   @unique
   chatId        String?

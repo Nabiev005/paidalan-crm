@@ -10,8 +10,20 @@ const base: DailyReport = {
   cash: 12_000_000,
   nonCash: 6_600_000,
   unknown: 0,
-  lost: 2,
+  lost: 3,
+  lostReasons: [{ reason: 'Баасы кымбат', count: 2 }, { reason: null, count: 1 }],
   states: { NEW: 5, WORK: 8, PROCESS: 21 },
+  pipelines: [
+    {
+      name: 'Ноутбук сатуу',
+      stages: [
+        { name: 'Жаңы кардар', kind: 'OPEN', count: 5 },
+        { name: 'Недозвон <2>', kind: 'OPEN', count: 7 },
+        { name: 'Баш тартты', kind: 'LOST', count: 3 },
+      ],
+    },
+  ],
+  contacts: { NO_ANSWER: 6, CALL_LATER: 1, THINKING: 2, WILL_COME: 0, REFUSED: 1 },
   managers: [
     { name: 'Айзада <1>', sales: 3, amount: 15_000_000, minutes: 545, open: false, openSince: null },
     { name: 'Нурбек', sales: 1, amount: 3_600_000, minutes: 60, open: true, openSince: null },
@@ -35,6 +47,14 @@ describe('formatDailyReport', () => {
     const text = formatDailyReport('ru', { ...base, unknown: 100_000 });
     expect(text).toContain('Способ оплаты не указан: 1 000 сом');
     expect(text).toContain('Необработан: 5');
+    expect(text).toContain('Отказ: 3\n  – Дорого: 2\n  – причина не указана: 1');
+    expect(text).toContain('<b>По этапам</b>\nНовый клиент: 5\nНедозвон &lt;2&gt;: 7\nОтказ (за сегодня): 3');
+    expect(text).toContain('Недозвон: 6\nПерезвонить позже: 1');
     expect(text).not.toMatch(/[үөң]/);
+  });
+  it('бир нече сатуу жолу болсо, ар биринин аты жазылат', () => {
+    const text = formatDailyReport('ru', { ...base, pipelines: [...base.pipelines, { name: 'Корпоративдик буйрутмалар', stages: [] }] });
+    expect(text).toContain('<b>По этапам: Продажа ноутбуков</b>');
+    expect(text).toContain('<b>По этапам: Корпоративные заказы</b>');
   });
 });

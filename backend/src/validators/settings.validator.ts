@@ -91,5 +91,5 @@ export const auditQuerySchema = z.object({
 /** Telegram'дан отчёт ала турган адам */
 export const telegramRecipientSchema = z.object({
   name: z.string().trim().min(2).max(60),
-  lang: z.enum(['ky', 'ru']).default('ky'),
+  lang: z.enum(['ky', 'ru']).default('ru'),
 });

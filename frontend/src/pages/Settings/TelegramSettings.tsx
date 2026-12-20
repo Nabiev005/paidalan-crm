@@ -14,7 +14,7 @@ import type { TelegramRecipient } from '../../utils/types';
 
 /** Күнүмдүк эсепти Telegram'дан ким алат */
 export function TelegramSettings() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const { data, error, reload } = useAsync(() => settingsApi.telegram(), []);
   const [busy, setBusy] = useState(false);
@@ -76,7 +76,7 @@ export function TelegramSettings() {
           <p className="small muted" style={{ marginTop: 4, maxWidth: 560 }}>{t('settings.telegram.hint')}</p>
           {data.bot && <p className="small muted">{t('settings.telegram.bot')}: @{data.bot}</p>}
         </div>
-        <button className="btn btn-primary btn-sm" onClick={() => setForm({ name: '', lang: i18n.language.startsWith('ru') ? 'ru' : 'ky' })} disabled={!!problem}>
+        <button className="btn btn-primary btn-sm" onClick={() => setForm({ name: '', lang: 'ru' })} disabled={!!problem}>
           <Plus size={16} /> {t('settings.telegram.add')}
         </button>
       </div>
@@ -145,8 +145,8 @@ export function TelegramSettings() {
             </Field>
             <Field label={t('settings.telegram.lang')}>
               <select className="input" value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>
-                <option value="ky">{t('lang.ky')}</option>
                 <option value="ru">{t('lang.ru')}</option>
+                <option value="ky">{t('lang.ky')}</option>
               </select>
             </Field>
           </div>

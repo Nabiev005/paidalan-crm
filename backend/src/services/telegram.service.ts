@@ -9,6 +9,7 @@ import { AppError, notFound } from '../utils/errors';
 import type { Actor } from '../utils/actor';
 import { localDateKey, resolveRange } from '../utils/dateRange';
 import { shiftTotals } from '../utils/payment';
+import { translateName } from '../i18n/names';
 import { staffHours } from '../utils/shiftHours';
 import { telegram, type TgUpdate } from '../utils/telegram';
 import { formatDailyReport, type DailyReport, type ManagerDay } from '../utils/telegramReport';
@@ -109,7 +110,7 @@ export async function syncLinks(): Promise<number> {
 export async function collectDaily(now = new Date()): Promise<DailyReport> {
   const range = resolveRange('today', undefined, undefined, now);
   const inDay = { gte: range.start, lt: range.end };
-  const [settings, newClients, purchases, stages, shifts, sellers] = await Promise.all([
+  const [settings, newClients, purchases, stages, shifts, sellers, reasons, contacts] = await Promise.all([
     getSettings(),
     prisma.client.count({ where: { deletedAt: null, createdAt: inDay } }),
     prisma.purchase.findMany({
@@ -122,6 +123,12 @@ export async function collectDaily(now = new Date()): Promise<DailyReport> {
       select: { openedAt: true, closedAt: true, openedBy: { select: { id: true, name: true } } },
     }),
     prisma.user.findMany({ where: { role: 'SELLER', isActive: true }, select: { id: true, name: true } }),
+    prisma.client.groupBy({
+      by: ['lostReason'],
+      where: { deletedAt: null, stageChangedAt: inDay, stage: { kind: 'LOST', isActive: true, pipeline: { isActive: true } } },
+      _count: { _all: true },
+    }),
+    prisma.activity.groupBy({ by: ['outcome'], where: { type: 'CONTACT', createdAt: inDay, client: { deletedAt: null } }, _count: { _all: true } }),
   ]);
 
   const managers = new Map<string, ManagerDay>();
@@ -144,6 +151,15 @@ export async function collectDaily(now = new Date()): Promise<DailyReport> {
   // Кечээ эле жабылбай калган смена: сааты иштеген убакыт эмес, ошондуктан саналбайт
   for (const s of shifts.filter((x) => x.openedAt < range.start)) row(s.openedBy).openSince = s.openedAt;
 
+  // Бир эле себеп базада эки тилде жазылышы мүмкүн
+  const lostReasons = new Map<string | null, number>();
+  for (const x of reasons) {
+    const key = x.lostReason?.trim() ? translateName('ky', x.lostReason.trim()) : null;
+    lostReasons.set(key, (lostReasons.get(key) ?? 0) + x._count._all);
+  }
+  const contactCount = { NO_ANSWER: 0, CALL_LATER: 0, THINKING: 0, WILL_COME: 0, REFUSED: 0 };
+  for (const x of contacts) if (x.outcome) contactCount[x.outcome] = x._count._all;
+
   const totals = shiftTotals(0, purchases, []);
   return {
     company: settings.companyName,
@@ -155,7 +171,10 @@ export async function collectDaily(now = new Date()): Promise<DailyReport> {
     nonCash: totals.nonCashSales,
     unknown: totals.unknownSales,
     lost: stages.totals.LOST,
+    lostReasons: [...lostReasons].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count),
     states: { NEW: stages.totals.NEW, WORK: stages.totals.WORK, PROCESS: stages.totals.PROCESS },
+    pipelines: stages.pipelines,
+    contacts: contactCount,
     managers: [...managers.values()].sort((a, b) => b.amount - a.amount || (b.minutes ?? -1) - (a.minutes ?? -1) || a.name.localeCompare(b.name)),
   };
 }
