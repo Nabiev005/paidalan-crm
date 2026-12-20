@@ -87,3 +87,9 @@ export const auditQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(30),
   userId: id.optional(),
 });
+
+/** Telegram'дан отчёт ала турган адам */
+export const telegramRecipientSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  lang: z.enum(['ky', 'ru']).default('ky'),
+});

@@ -44,6 +44,10 @@ cd backend && npm run disable-demo
   - Бүгүнкү сатуу аны жазган кызматкердин сменасына `Purchase.shiftId` аркылуу байланат; админ өз сменасыз жазса, сатуучунукуна. Кассага накталай гана кошулат (`utils/payment.ts`: `payment.cash` текстин өзгөртсөңүз, `CASH_LABELS`'ти да өзгөртүңүз). Жабылган сменанын эсеби (`totals`) өзгөрбөйт.
   - Админ ким канча иштегенин көрөт (`/cash/active`, `/cash/hours`) жана башканын сменасын жаба алат.
 - **Эсеп** (`/summary`) кадамдар боюнча гана (клиенттин талабы): ага графиктерди кайра кошпоңуз.
+- **Telegram эсеби** (`telegram.service.ts`, Жөндөөлөр → Telegram): бот күн сайын 21:00дө (Бишкек) күндүн жыйынтыгын `TelegramRecipient` тизмесиндегилерге жазат.
+  - Убакыт `vercel.json`'догу `schedules` (Vercel Schedules) аркылуу: `api/daily-report.ts` → `backend/src/jobs/dailyReport.ts`. Бул функциянын ачык дареги жок, ага маршрут кошпоңуз. Hobby планда 15 мүнөткө чейин кечигет.
+  - Адам бир жолку шилтеме (`linkCode`) менен байланат. Webhook жок: «Текшерүү» басылганда жана эсептин алдында `getUpdates` окулат. Бөтөн билдирүүгө бот жооп бербейт.
+  - `lastReportDay` бир күндө эки жолу жөнөтүүдөн сактайт. Токен `TELEGRAM_BOT_TOKEN`'до гана; аны логго жазбаңыз (API дарегинин ичинде турат).
 - Менюга жаңы бет кошкондо `layout.ts` менен `useMenu.ts`'ти бирге өзгөртүңүз (`LOCKED_PAGES` / `LOCKED`: ошол ролдордон жашырылбаган беттер).
 
 ## Спецификациянын эрежелери (бузбаңыз)
@@ -90,7 +94,8 @@ cd backend && npm run disable-demo
   - `CORS_ORIGIN`;
   - `NODE_ENV=production`;
   - `GOOGLE_CLIENT_ID` (Google Cloud → OAuth client ID, Web application; origins: `https://paidalan-crm.vercel.app`, `http://localhost:5173`);
-  - `ADMIN_EMAILS=kgtube004@gmail.com`.
+  - `ADMIN_EMAILS=kgtube004@gmail.com`;
+  - `TELEGRAM_BOT_TOKEN` (@BotFather; бош болсо, бот өчүк).
 
   Даректерде `channel_binding=require` болбошу керек. Сырсөздөр Vercel'де гана сакталат: аларды бул файлга, коддун ичине же коммиттерге жазбаңыз.
 - Башкы админ (`User.isOwner`, эң биринчи админ): аны өзүнөн башка эч ким өзгөртө албайт (`user.ownerProtected`). `db:seed` жергиликтүү базада гана иштейт (`SEED_FORCE=1` болбосо). Түнкү шифрленген бэкап `.github/workflows/db-backup.yml` аркылуу алынат, ал үчүн GitHub'да `BACKUP_DATABASE_URL` жана `BACKUP_PASSPHRASE` сырлары коюлушу керек. `BACKUP_REPO` жана `BACKUP_REPO_TOKEN` сырлары коюлса, ар бир бэкап жабык репозиторийге коммит болуп, түбөлүк сакталат.

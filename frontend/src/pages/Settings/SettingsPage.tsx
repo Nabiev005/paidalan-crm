@@ -11,9 +11,10 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDateTime } from '../../utils/format';
 import { FieldsSettings, SourcesSettings, StagesSettings, TaskTypesSettings } from './ListSettings';
 import { MenuSettings } from './MenuSettings';
+import { TelegramSettings } from './TelegramSettings';
 import './SettingsPage.css';
 
-type Tab = 'company' | 'menu' | 'stages' | 'sources' | 'fields' | 'taskTypes' | 'audit';
+type Tab = 'company' | 'menu' | 'stages' | 'sources' | 'fields' | 'taskTypes' | 'telegram' | 'audit';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>('stages');
   // Меню өтмөгүндөгү «Воронка кошуу» — этаптар өтмөгүнө өтүп, кошуу терезесин ачат
   const [addPipeline, setAddPipeline] = useState(false);
-  const tabs: Tab[] = ['stages', 'menu', 'sources', 'fields', 'taskTypes', 'company', ...(can('audit.view') ? (['audit'] as Tab[]) : [])];
+  const tabs: Tab[] = ['stages', 'menu', 'sources', 'fields', 'taskTypes', 'company', 'telegram', ...(can('audit.view') ? (['audit'] as Tab[]) : [])];
 
   return (
     <div className="page">
@@ -38,6 +39,7 @@ export default function SettingsPage() {
       {tab === 'sources' && <SourcesSettings />}
       {tab === 'fields' && <FieldsSettings />}
       {tab === 'taskTypes' && <TaskTypesSettings />}
+      {tab === 'telegram' && <TelegramSettings />}
       {tab === 'audit' && <AuditTab />}
     </div>
   );

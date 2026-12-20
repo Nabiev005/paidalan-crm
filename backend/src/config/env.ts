@@ -15,6 +15,8 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().trim().default(''),
   // Биринчи Google кирүүсүндө админ болуп түзүлө турган email'дер (үтүр менен)
   ADMIN_EMAILS: z.string().default(''),
+  // Директорго күнүмдүк отчёт жөнөтүүчү Telegram бот (@BotFather берген токен). Бош болсо, бот өчүк
+  TELEGRAM_BOT_TOKEN: z.string().trim().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

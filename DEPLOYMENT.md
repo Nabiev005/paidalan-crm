@@ -56,6 +56,7 @@ Vercel → Project → Settings → **Environment Variables** бөлүмүнө (
 | `NODE_ENV` | `production` |
 | `GOOGLE_CLIENT_ID` | Google менен кирүү үчүн (милдеттүү эмес, 5а-кадамды караңыз) |
 | `ADMIN_EMAILS` | Google менен биринчи киргенде админ боло турган Gmail'дер, үтүр менен |
+| `TELEGRAM_BOT_TOKEN` | @BotFather берген токен (күнүмдүк эсеп үчүн). Бош болсо, бот өчүк |
 
 Андан кийин **Deploy** баскычын басыңыз. Өзгөрмө туура эмес болсо, `env.ts` катаны функциянын логуна жазат жана сервер башталбайт. Логду Vercel → Deployments → Functions бөлүмүнөн караңыз.
 

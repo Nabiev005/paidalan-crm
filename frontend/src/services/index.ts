@@ -3,6 +3,7 @@ import type {
   ActiveShift,
   AnalyticsData,
   AuditEntry,
+  TelegramOverview,
   BaseList,
   CashMovement,
   ContactOutcome,
@@ -191,5 +192,10 @@ export const settingsApi = {
   transferClients: (id: string, toUserId: string) => post<{ clients: number; tasks: number }>(`/settings/users/${id}/transfer`, { toUserId }),
   createUser: (body: unknown) => post<StaffUser>('/settings/users', body),
   updateUser: (id: string, body: unknown) => patch<StaffUser>(`/settings/users/${id}`, body),
+  telegram: () => get<TelegramOverview>('/settings/telegram'),
+  addTelegram: (b: { name: string; lang: string }) => post<{ id: string }>('/settings/telegram', b),
+  syncTelegram: () => post<{ linked: number }>('/settings/telegram/sync'),
+  sendTelegram: (id: string) => post<void>(`/settings/telegram/${id}/send`),
+  deleteTelegram: (id: string) => del(`/settings/telegram/${id}`),
   audit: (p: Params) => get<Paged<AuditEntry>>('/settings/audit', p),
 };

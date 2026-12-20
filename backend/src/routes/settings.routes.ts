@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as c from '../controllers/settings.controller';
+import * as tg from '../controllers/telegram.controller';
 import { requirePermission as p } from '../middleware/requirePermission';
 import { asyncHandler as h } from '../utils/asyncHandler';
 
@@ -46,6 +47,12 @@ r.post('/users', p('users.manage'), h(c.createUser));
 r.patch('/users/:id', p('users.manage'), h(c.updateUser));
 r.post('/users/:id/unlock', p('users.manage'), h(c.unlockUser));
 r.post('/users/:id/transfer', p('users.manage'), h(c.transferClients));
+
+r.get('/telegram', admin, h(tg.overview));
+r.post('/telegram', admin, h(tg.create));
+r.post('/telegram/sync', admin, h(tg.sync));
+r.post('/telegram/:id/send', admin, h(tg.send));
+r.delete('/telegram/:id', admin, h(tg.remove));
 
 r.get('/audit', p('audit.view'), h(c.auditLog));
 export default r;

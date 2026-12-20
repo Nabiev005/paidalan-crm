@@ -349,3 +349,22 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
 }
+
+/// Telegram'дан күнүмдүк отчёт ала турган адам. Админ шилтеме берет, адам ботто Start басканда байланат
+model TelegramRecipient {
+  id            String    @id @default(cuid())
+  name          String
+  lang          String    @default("ky")
+  /// Бир жолку шилтеменин коду: байлангандан кийин өчөт
+  linkCode      String?   @unique
+  chatId        String?
+  /// Start баскан адамдын Telegram'дагы аты (админ туура адам экенин көрөт)
+  telegramName  String?
+  linkedAt      DateTime?
+  /// Акыркы күнүмдүк отчёттун күнү (YYYY-MM-DD): бир күндө эки жолу жөнөтүлбөйт
+  lastReportDay String?
+  lastSentAt    DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  deletedAt     DateTime?
+}

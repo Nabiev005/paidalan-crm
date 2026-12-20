@@ -485,3 +485,22 @@ export interface SummaryData {
   totals: Record<WorkState, number>;
   pipelines: DashboardData['funnels'];
 }
+
+/** Telegram'дан күнүмдүк эсеп ала турган адам */
+export interface TelegramRecipient {
+  id: string;
+  name: string;
+  lang: 'ky' | 'ru';
+  linked: boolean;
+  telegramName: string | null;
+  link: string | null;
+  lastSentAt: string | null;
+  lastError: string | null;
+}
+
+export interface TelegramOverview {
+  configured: boolean;
+  bot: string | null;
+  error: string | null;
+  recipients: TelegramRecipient[];
+}
