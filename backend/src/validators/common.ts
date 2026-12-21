@@ -6,13 +6,21 @@ export const positiveMoney = z.coerce.number().int().min(1).max(100_000_000_00);
 
 export const id = z.string().min(1).max(64);
 
-/** +996XXXXXXXXX же 0XXXXXXXXX форматтары, сакталганда +996 форматына келтирилет */
+/** Кыргызстандын (+996, 0…), Россиянын жана Казакстандын (+7, 8…) номерлери. Сакталганда +996… же +7… болот */
+export function normalizePhone(raw: string): string | null {
+  const v = raw.trim().replace(/[\s()-]/g, '');
+  if (/^\+996\d{9}$/.test(v)) return v;
+  if (/^996\d{9}$/.test(v)) return `+${v}`;
+  if (/^0\d{9}$/.test(v)) return `+996${v.slice(1)}`;
+  if (/^\+7\d{10}$/.test(v)) return v;
+  if (/^[78]\d{10}$/.test(v)) return `+7${v.slice(1)}`;
+  return null;
+}
+
 export const phone = z
   .string()
-  .trim()
-  .transform((v) => v.replace(/[\s()-]/g, ''))
-  .refine((v) => /^(\+996\d{9}|0\d{9}|996\d{9})$/.test(v), { message: 'v.phone' })
-  .transform((v) => (v.startsWith('+') ? v : v.startsWith('996') ? `+${v}` : `+996${v.slice(1)}`));
+  .refine((v) => normalizePhone(v) !== null, { message: 'v.phone' })
+  .transform((v) => normalizePhone(v)!);
 
 export const optionalText = (max = 500) =>
   z

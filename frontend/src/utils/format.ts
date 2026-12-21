@@ -94,8 +94,10 @@ export function formatNumber(n: number): string {
 
 export function formatPhone(phone: string | null | undefined): string {
   if (!phone) return '—';
-  const m = phone.match(/^\+996(\d{3})(\d{3})(\d{3})$/);
-  return m ? `+996 ${m[1]} ${m[2]} ${m[3]}` : phone;
+  const kg = phone.match(/^\+996(\d{3})(\d{3})(\d{3})$/);
+  if (kg) return `+996 ${kg[1]} ${kg[2]} ${kg[3]}`;
+  const seven = phone.match(/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/);
+  return seven ? `+7 ${seven[1]} ${seven[2]} ${seven[3]} ${seven[4]}` : phone;
 }
 
 export function initials(name: string): string {

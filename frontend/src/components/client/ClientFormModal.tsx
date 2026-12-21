@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Field } from '../ui/Form';
+import { PhoneInput } from '../ui/PhoneInput';
 import { clientsApi } from '../../services';
 import { fieldErrors } from '../../services/api';
 import { useReference } from '../../hooks/useReference';
@@ -127,22 +128,18 @@ export function ClientFormModal({ open, onClose, client, onSaved, defaultPipelin
             <input className="input" value={form.name} onChange={(e) => set('name')(e.target.value)} autoFocus placeholder={t('client.namePlaceholder')} />
           </Field>
           <Field label={t('client.phone')} error={errors.phone}>
-            <input
-              className="input num"
-              type="tel"
-              inputMode="tel"
+            <PhoneInput
               value={form.phone}
-              onChange={(e) => {
-                set('phone')(e.target.value);
+              onChange={(v) => {
+                set('phone')(v);
                 setDup(null);
               }}
               onBlur={checkDuplicate}
-              placeholder="0700 123 456"
             />
           </Field>
           <Field label={showPhone2 ? t('client.phone2') : ' '} error={errors.phone2}>
             {showPhone2 ? (
-              <input className="input num" type="tel" inputMode="tel" value={form.phone2} onChange={(e) => set('phone2')(e.target.value)} />
+              <PhoneInput value={form.phone2} onChange={set('phone2')} />
             ) : (
               <button type="button" className="btn btn-ghost" style={{ justifyContent: 'flex-start' }} onClick={() => setShowPhone2(true)}>
                 + {t('client.addPhone2')}

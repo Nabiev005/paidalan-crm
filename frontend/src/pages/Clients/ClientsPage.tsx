@@ -9,13 +9,11 @@ import { useReference } from '../../hooks/useReference';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientCard } from '../../hooks/useClientCard';
-import { useShift } from '../../hooks/useShift';
 import { useToast } from '../../hooks/useToast';
 import { Chips } from '../../components/ui/Form';
 import { DataTable, type Column } from '../../components/ui/DataTable';
 import { SourceBadge, StageBadge } from '../../components/ui/StatusBadges';
 import { KpiCard } from '../../components/ui/KpiCard';
-import { ClientFormModal } from '../../components/client/ClientFormModal';
 import { formatFieldValue } from '../../components/client/FieldInput';
 import { formatDate, formatDateTime, formatNumber, formatPhone } from '../../utils/format';
 import type { ClientListItem, RangePreset, WorkState } from '../../utils/types';
@@ -31,7 +29,6 @@ export default function ClientsPage() {
   const { user } = useAuth();
   const { can } = usePermissions();
   const card = useClientCard();
-  const { ensure } = useShift();
   const { activeStages, activePipelines, stagesOf, activeSources, activeFields, sellers } = useReference();
   const isRegistrar = user?.role === 'REGISTRAR';
 
@@ -43,7 +40,6 @@ export default function ClientsPage() {
   const [ownerId, setOwnerId] = useState('');
   const [preset, setPreset] = useState<RangePreset | ''>('');
   const [page, setPage] = useState(1);
-  const [newOpen, setNewOpen] = useState(false);
   const query = useDebounce(q, 300);
 
   useEffect(() => setPage(1), [kind, query, pipelineId, stageId, sourceId, ownerId, preset]);
@@ -125,11 +121,6 @@ export default function ClientsPage() {
           {can('clients.export') && (
             <button className="btn btn-secondary" onClick={exportExcel}>
               <Download size={18} /> {t('common.excel')}
-            </button>
-          )}
-          {can('clients.create') && (
-            <button className="btn btn-primary" onClick={() => ensure(() => setNewOpen(true))}>
-              <UserPlus size={18} /> {t('nav.newClient')}
             </button>
           )}
         </div>
@@ -236,14 +227,6 @@ export default function ClientsPage() {
         />
       </section>
 
-      <ClientFormModal
-        open={newOpen}
-        onClose={() => setNewOpen(false)}
-        onSaved={(c) => {
-          card.bump();
-          if (!isRegistrar) card.open(c.id);
-        }}
-      />
     </div>
   );
 }
