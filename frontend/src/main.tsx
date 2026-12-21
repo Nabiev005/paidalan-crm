@@ -12,6 +12,11 @@ import { AuthProvider } from './hooks/useAuth';
 import { ToastProvider } from './hooks/useToast';
 import { ReferenceProvider } from './hooks/useReference';
 
+// Тиркеме катары орнотуу (PWA): иштеп чыгууда service worker кэши кодду эскиртпесин
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined));
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>

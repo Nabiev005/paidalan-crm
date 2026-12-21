@@ -102,5 +102,6 @@ cd backend && npm run disable-demo
 - Башкы админ (`User.isOwner`, эң биринчи админ): аны өзүнөн башка эч ким өзгөртө албайт (`user.ownerProtected`). `db:seed` жергиликтүү базада гана иштейт (`SEED_FORCE=1` болбосо). Түнкү шифрленген бэкап `.github/workflows/db-backup.yml` аркылуу алынат, ал үчүн GitHub'да `BACKUP_DATABASE_URL` жана `BACKUP_PASSPHRASE` сырлары коюлушу керек. `BACKUP_REPO` жана `BACKUP_REPO_TOKEN` сырлары коюлса, ар бир бэкап жабык репозиторийге коммит болуп, түбөлүк сакталат.
 - Продакшн базада демо маалымат жок. Биринчи админ (`admin`) 2026-12-13'тө `create-admin` скрипти менен түзүлгөн.
 - Бул компьютерде GitHub'га кирүү жөндөлгөн эмес: HTTPS кирүү маалыматы жок, SSH ачкыч жок, `gh` жок. Ошондуктан `git push` буйругун колдонуучу өзү иштетет.
+- Тиркеме (PWA): `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` (production'до `main.tsx` каттайт). `sw.js` `/api`'ге тийбейт, беттерди адегенде тармактан алат. Анын кэшин тазалоо керек болсо, `CACHE` атын өзгөртүңүз. `public/`'ке жаңы файл кошсоңуз, `vercel.json`'догу rewrite'тан чыгарыңыз.
 - Домен: https://paidalan.com (Vercel аркылуу). Google Search Console үчүн `index.html`'де `google-site-verification` мета-теги, `public/robots.txt` жана `public/sitemap.xml` бар.
 - Толук нускама: `DEPLOYMENT.md`.

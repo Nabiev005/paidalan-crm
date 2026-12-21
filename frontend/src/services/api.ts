@@ -40,6 +40,8 @@ export const tokenStore = {
   },
 };
 
+const NO_REFRESH = /^\/auth\/(login|google|refresh|logout)/;
+
 export const api = axios.create({ baseURL: '/api', timeout: 30000 });
 
 api.interceptors.request.use((config) => {
@@ -76,7 +78,9 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as (AxiosRequestConfig & { _retry?: boolean }) | undefined;
     const url = original?.url ?? '';
-    if (error.response?.status === 401 && original && !original._retry && !url.startsWith('/auth/')) {
+    // Кирүү/жаңыртуу сурамдарынын 401'и: логин же сырсөз туура эмес, жаңыртуунун мааниси жок.
+    // /auth/me болсо, жаңыртылат: эскирген токен менен ачылган сайт колдонуучуну чыгарып жибербесин
+    if (error.response?.status === 401 && original && !original._retry && !NO_REFRESH.test(url)) {
       original._retry = true;
       try {
         refreshing ??= refreshAccessToken().finally(() => {

@@ -25,8 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       setUser(await authApi.me());
-    } catch {
-      tokenStore.clear();
+    } catch (e) {
+      // Интернет жок же сервер жооп бербесе, кирүү маалыматы сакталып калат: кийинки ачууда кайра кирет
+      const status = (e as { response?: { status?: number } }).response?.status;
+      if (status === 401 || status === 403) tokenStore.clear();
       setUser(null);
     }
   }, []);
