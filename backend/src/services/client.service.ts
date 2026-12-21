@@ -8,6 +8,7 @@ import { canSeeClient, clientScope, hasPermission, type ClientScope } from '../c
 import { mergeFieldValues, type FieldDef } from '../utils/customFields';
 import { addDays, parseLocalDate, resolveRange, startOfLocalDay } from '../utils/dateRange';
 import { pickLeastLoaded } from '../utils/stats';
+import { pickStateStages } from '../utils/stateStages';
 import { linkToOpenShift } from './cash.service';
 import { getSettings } from './settings.service';
 import type {
@@ -119,25 +120,17 @@ async function autoOwner(tx: Tx): Promise<string | null> {
 
 /**
  * Ачык кардардын үч абалы (эсеп да ушуну колдонот):
- * NEW: биринчи кадамда турат жана бир да сүйлөшүү жазылган эмес;
- * WORK: экинчи кадамда («Иштелүүдө»), ошондуктан саны эсептеги кадамдын саны менен дал келет;
+ * NEW: «Необработан» кадамында (андай аталган кадам жок болсо, биринчи кадамда) турат жана бир да сүйлөшүү жазылган эмес;
+ * WORK: «В работе» кадамында (жок болсо, экинчи кадамда), ошондуктан саны эсептеги кадамдын саны менен дал келет;
  * PROCESS: калган ачык кардарлар.
  */
 export async function openStateWhere(): Promise<Record<'NEW' | 'WORK' | 'PROCESS', Prisma.ClientWhereInput>> {
   const stages = await prisma.pipelineStage.findMany({
     where: { kind: 'OPEN', isActive: true },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    select: { id: true, pipelineId: true },
+    select: { id: true, pipelineId: true, name: true },
   });
-  const seen = new Map<string, number>();
-  const first: string[] = [];
-  const second: string[] = [];
-  for (const s of stages) {
-    const n = seen.get(s.pipelineId) ?? 0;
-    if (n === 0) first.push(s.id);
-    if (n === 1) second.push(s.id);
-    seen.set(s.pipelineId, n + 1);
-  }
+  const { first, second } = pickStateStages(stages);
   return {
     NEW: { stageId: { in: first }, lastContactAt: null },
     WORK: { stageId: { in: second } },
