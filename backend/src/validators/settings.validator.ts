@@ -21,6 +21,7 @@ export const stageSchema = z.object({
   name: z.string().trim().min(1).max(60),
   color: hexColor,
   kind: z.enum(['OPEN', 'WON', 'LOST']),
+  openState: z.enum(['NEW', 'WORK', 'PROCESS']).optional(),
   isActive: z.boolean().optional(),
 });
 

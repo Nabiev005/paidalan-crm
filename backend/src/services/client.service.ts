@@ -8,7 +8,6 @@ import { canSeeClient, clientScope, hasPermission, type ClientScope } from '../c
 import { mergeFieldValues, type FieldDef } from '../utils/customFields';
 import { addDays, parseLocalDate, resolveRange, startOfLocalDay } from '../utils/dateRange';
 import { pickLeastLoaded } from '../utils/stats';
-import { pickStateStages } from '../utils/stateStages';
 import { linkToOpenShift } from './cash.service';
 import { getSettings } from './settings.service';
 import type {
@@ -119,18 +118,15 @@ async function autoOwner(tx: Tx): Promise<string | null> {
 // ───────────── Тизме, такта, карточка ─────────────
 
 /**
- * Ачык кардардын үч абалы (эсеп да ушуну колдонот):
- * NEW: «Необработан» кадамында (андай аталган кадам жок болсо, биринчи кадамда) турат жана бир да сүйлөшүү жазылган эмес;
- * WORK: «В работе» кадамында (жок болсо, экинчи кадамда), ошондуктан саны эсептеги кадамдын саны менен дал келет;
+ * Ачык кардардын үч абалы (эсеп да ушуну колдонот). Ар бир ачык кадамдын түрүн админ өзү тандайт (`openState`):
+ * NEW: «Необработан» кадамында турат жана бир да сүйлөшүү жазылган эмес;
+ * WORK: «В работе» кадамында, ошондуктан саны эсептеги кадамдын саны менен дал келет;
  * PROCESS: калган ачык кардарлар.
  */
 export async function openStateWhere(): Promise<Record<'NEW' | 'WORK' | 'PROCESS', Prisma.ClientWhereInput>> {
-  const stages = await prisma.pipelineStage.findMany({
-    where: { kind: 'OPEN', isActive: true },
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    select: { id: true, pipelineId: true, name: true },
-  });
-  const { first, second } = pickStateStages(stages);
+  const stages = await prisma.pipelineStage.findMany({ where: { kind: 'OPEN', isActive: true, openState: { in: ['NEW', 'WORK'] } }, select: { id: true, openState: true } });
+  const first = stages.filter((s) => s.openState === 'NEW').map((s) => s.id);
+  const second = stages.filter((s) => s.openState === 'WORK').map((s) => s.id);
   return {
     NEW: { stageId: { in: first }, lastContactAt: null },
     WORK: { stageId: { in: second } },
@@ -281,7 +277,8 @@ export async function createClient(data: z.infer<typeof clientCreateSchema>, act
     if (!stageId || actor.role !== 'ADMIN') {
       const pipeline = await resolvePipeline(tx, data.pipelineId);
       if (!pipeline.isActive) throw new AppError(400, 'v.invalid');
-      const first = await tx.pipelineStage.findFirst({ where: { pipelineId: pipeline.id, kind: 'OPEN', isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
+      // Жаңы кардар «Необработан» кадамына түшөт (андай кадам жок болсо, биринчи ачык кадамга)
+      const first = await tx.pipelineStage.findFirst({ where: { pipelineId: pipeline.id, kind: 'OPEN', isActive: true }, orderBy: [{ openState: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }] });
       if (!first) throw new AppError(400, 'stage.lastOPEN');
       stageId = first.id;
     } else {

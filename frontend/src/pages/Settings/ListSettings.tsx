@@ -8,8 +8,15 @@ import { Modal, ConfirmDialog } from '../../components/ui/Modal';
 import { Field } from '../../components/ui/Form';
 import { Badge } from '../../components/ui/Badge';
 import { TaskTypeIcon, TASK_ICON_KEYS } from '../../components/client/TaskTypeIcon';
-import type { CustomField, FieldType, Pipeline, Source, Stage, StageKind, TaskIcon, TaskType } from '../../utils/types';
+import type { CustomField, FieldType, OpenState, Pipeline, Source, Stage, StageKind, TaskIcon, TaskType } from '../../utils/types';
 import { tn } from '../../i18n';
+
+/** Формадагы «Тип этапа»: ачык кадамдын үч түрү жана эки жабык түрү */
+type StageType = OpenState | Exclude<StageKind, 'OPEN'>;
+const STAGE_TYPES: StageType[] = ['NEW', 'WORK', 'PROCESS', 'WON', 'LOST'];
+const typeOf = (s: Pick<Stage, 'kind' | 'openState'>): StageType => (s.kind === 'OPEN' ? s.openState : s.kind);
+const kindOf = (type: StageType): { kind: StageKind; openState: OpenState } =>
+  type === 'WON' || type === 'LOST' ? { kind: type, openState: 'PROCESS' } : { kind: 'OPEN', openState: type };
 
 const PALETTE = ['#5170FF', '#0EA5E9', '#8B5CF6', '#F59E0B', '#1F7A4D', '#8A2A2A', '#E1306C', '#25D366', '#141A33', '#A3480F', '#27A8C8', '#5D6585'];
 
@@ -254,19 +261,20 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
   const stages = allStages.filter((s) => s.pipelineId === pipeline.id);
   const actions = useListActions<Stage>({ update: settingsApi.updateStage, remove: settingsApi.deleteStage });
   const [editing, setEditing] = useState<Partial<Stage> | null>(null);
-  const [form, setForm] = useState({ name: '', color: PALETTE[0], kind: 'OPEN' as StageKind });
+  const [form, setForm] = useState({ name: '', color: PALETTE[0], type: 'PROCESS' as StageType });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (editing) setForm({ name: editing.name ?? '', color: editing.color ?? PALETTE[0], kind: editing.kind ?? 'OPEN' });
+    if (editing) setForm({ name: editing.name ?? '', color: editing.color ?? PALETTE[0], type: editing.kind ? typeOf(editing as Stage) : 'PROCESS' });
   }, [editing]);
 
   const save = async () => {
     if (!form.name.trim()) return;
     setSaving(true);
     try {
-      if (editing?.id) await settingsApi.updateStage(editing.id, { ...form, name: form.name.trim() });
-      else await settingsApi.createStage({ ...form, name: form.name.trim(), pipelineId: pipeline.id });
+      const data = { name: form.name.trim(), color: form.color, ...kindOf(form.type) };
+      if (editing?.id) await settingsApi.updateStage(editing.id, data);
+      else await settingsApi.createStage({ ...data, pipelineId: pipeline.id });
       toast.success(t('common.saved'));
       setEditing(null);
       await reload();
@@ -291,7 +299,7 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
             <div className="row" style={{ gap: 10 }}>
               <span className="stage-dot" style={{ background: s.color, width: 12, height: 12 }} />
               <span style={{ fontWeight: 500 }} className="ellipsis">{tn(s.name)}</span>
-              <Badge tone={s.kind === 'WON' ? 'success' : s.kind === 'LOST' ? 'danger' : 'neutral'}>{t(`stageKind.${s.kind}`)}</Badge>
+              <Badge tone={s.kind === 'WON' ? 'success' : s.kind === 'LOST' ? 'danger' : 'neutral'}>{t(`stageKind.${typeOf(s)}`)}</Badge>
             </div>
           )}
         />
@@ -304,10 +312,10 @@ function PipelineStages({ pipeline }: { pipeline: Pipeline }) {
           <Field label={t('settings.color')}>
             <ColorPicker value={form.color} onChange={(color) => setForm({ ...form, color })} />
           </Field>
-          <Field label={t('settings.stageKind')} hint={t(`stageKindHint.${form.kind}`)}>
+          <Field label={t('settings.stageKind')} hint={t(`stageKindHint.${form.type}`)}>
             <div className="chips">
-              {(['OPEN', 'WON', 'LOST'] as const).map((k) => (
-                <button key={k} type="button" className={`chip ${form.kind === k ? 'active' : ''}`} onClick={() => setForm({ ...form, kind: k })}>
+              {STAGE_TYPES.map((k) => (
+                <button key={k} type="button" className={`chip ${form.type === k ? 'active' : ''}`} onClick={() => setForm({ ...form, type: k })}>
                   {t(`stageKind.${k}`)}
                 </button>
               ))}

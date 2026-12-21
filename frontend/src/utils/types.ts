@@ -1,5 +1,6 @@
 export type Role = 'ADMIN' | 'SELLER' | 'REGISTRAR';
 export type StageKind = 'OPEN' | 'WON' | 'LOST';
+export type OpenState = 'NEW' | 'WORK' | 'PROCESS';
 /** Кардардын абалы: ачык кардар «карала элек», «иштелүүдө» же «процессте» болот (backend'деги openStateWhere) */
 export type WorkState = 'NEW' | 'WORK' | 'PROCESS' | 'WON' | 'LOST';
 export type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'MONEY' | 'SELECT' | 'DATE' | 'CHECKBOX';
@@ -75,6 +76,7 @@ export interface Stage {
   name: string;
   color: string;
   kind: StageKind;
+  openState: OpenState;
   sortOrder: number;
   isActive: boolean;
 }

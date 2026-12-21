@@ -136,7 +136,10 @@ async function main() {
   async function makePipeline(name: string, color: string, sortOrder: number, defs: [string, string, StageKind][]) {
     const pipeline = await prisma.pipeline.create({ data: { name, color, sortOrder } });
     const list = [];
-    for (const [i, [n, c, kind]] of defs.entries()) list.push(await prisma.pipelineStage.create({ data: { pipelineId: pipeline.id, name: n, color: c, kind, sortOrder: i } }));
+    for (const [i, [n, c, kind]] of defs.entries()) {
+      const openState = kind !== 'OPEN' ? 'PROCESS' : i === 0 ? 'NEW' : i === 1 ? 'WORK' : 'PROCESS';
+      list.push(await prisma.pipelineStage.create({ data: { pipelineId: pipeline.id, name: n, color: c, kind, openState, sortOrder: i } }));
+    }
     return { pipeline, open: list.filter((x) => x.kind === 'OPEN'), won: list.find((x) => x.kind === 'WON')!, lost: list.find((x) => x.kind === 'LOST')! };
   }
   const mainPipe = await makePipeline('Ноутбук сатуу', '#5170FF', 0, stageDefs);

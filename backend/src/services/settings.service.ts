@@ -132,8 +132,8 @@ export async function createPipeline(data: z.infer<typeof pipelineSchema>, actor
     // Жаңы воронка даяр абалда: ар бир түрдөн бир этап (кийин админ өзгөртөт)
     await tx.pipelineStage.createMany({
       data: [
-        { pipelineId: p.id, name: 'Жаңы кардар', color: '#5170FF', kind: 'OPEN', sortOrder: 0 },
-        { pipelineId: p.id, name: 'Иштелүүдө', color: '#8B5CF6', kind: 'OPEN', sortOrder: 1 },
+        { pipelineId: p.id, name: 'Жаңы кардар', color: '#5170FF', kind: 'OPEN', openState: 'NEW', sortOrder: 0 },
+        { pipelineId: p.id, name: 'Иштелүүдө', color: '#8B5CF6', kind: 'OPEN', openState: 'WORK', sortOrder: 1 },
         { pipelineId: p.id, name: 'Сатылды', color: '#1F7A4D', kind: 'WON', sortOrder: 2 },
         { pipelineId: p.id, name: 'Баш тартты', color: '#8A2A2A', kind: 'LOST', sortOrder: 3 },
       ],
@@ -191,7 +191,7 @@ export async function createStage(data: z.infer<typeof stageSchema>, actor: Acto
   const sortOrder = await nextSortOrder('pipelineStage', { pipelineId: data.pipelineId });
   return prisma.$transaction(async (tx) => {
     const s = await tx.pipelineStage.create({ data: { ...data, pipelineId: pipeline.id, sortOrder } });
-    await audit(tx, { userId: actor.id, action: 'stage.create', entity: 'PipelineStage', entityId: s.id, data: { name: s.name, kind: s.kind }, ip: actor.ip });
+    await audit(tx, { userId: actor.id, action: 'stage.create', entity: 'PipelineStage', entityId: s.id, data: { name: s.name, kind: s.kind, openState: s.openState }, ip: actor.ip });
     return s;
   });
 }

@@ -153,7 +153,7 @@ export const reportsApi = {
   analytics: (p: RangeParams, f: ReportFilters = {}) => get<AnalyticsData>('/reports/analytics', { ...p, ...f }),
 };
 
-type StageBody = Pick<Stage, 'name' | 'color' | 'kind'> & { isActive?: boolean; pipelineId?: string };
+type StageBody = Pick<Stage, 'name' | 'color' | 'kind' | 'openState'> & { isActive?: boolean; pipelineId?: string };
 type PipelineBody = { name: string; color: string; isActive?: boolean };
 type ReportPageBody = { name: string; filters: ReportFilters; widgets: Widget[] };
 type SourceBody = Pick<Source, 'name' | 'color'> & { isActive?: boolean };

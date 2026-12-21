@@ -26,6 +26,13 @@ enum StageKind {
   LOST
 }
 
+/// Ачык кадамдагы кардар «Кардарлар» бетинде кандай саналат
+enum OpenState {
+  NEW
+  WORK
+  PROCESS
+}
+
 /// Админ кошкон талаанын түрү
 enum FieldType {
   TEXT
@@ -142,6 +149,8 @@ model PipelineStage {
   name       String
   color      String    @default("#5170FF")
   kind       StageKind @default(OPEN)
+  /// OPEN кадамдар үчүн гана: Необработан / В работе / Процесс
+  openState  OpenState @default(PROCESS)
   sortOrder  Int       @default(0)
   isActive   Boolean   @default(true)
   createdAt  DateTime  @default(now())
